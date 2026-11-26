@@ -69,6 +69,7 @@ export async function templatesOf(dayId: string) {
   return (await db.templates.where('dayId').equals(dayId).toArray()).sort((a, b) => a.ordine - b.ordine)
 }
 
+/** Sessione in corso, oppure null (mai undefined, che per useLiveQuery significa "sto caricando"). */
 export async function activeSession() {
-  return db.sessions.where('stato').equals('in_corso').first()
+  return (await db.sessions.where('stato').equals('in_corso').first()) ?? null
 }

@@ -10,7 +10,7 @@ import { SortableList } from '../components/SortableList'
 export default function ProgramEditPage() {
   const { programId = '' } = useParams()
   const navigate = useNavigate()
-  const program = useLiveQuery(() => db.programs.get(programId), [programId])
+  const program = useLiveQuery(async () => (await db.programs.get(programId)) ?? null, [programId])
   const days = useLiveQuery(() => daysOf(programId), [programId]) ?? []
   const counts = useLiveQuery(async () => {
     const out: Record<string, number> = {}
@@ -18,7 +18,7 @@ export default function ProgramEditPage() {
     return out
   }, [programId]) ?? {}
   const [nome, setNome] = useState('')
-  useEffect(() => setNome(program?.nome ?? ''), [program?.nome])
+  useEffect(() => { setNome(program?.nome ?? '') }, [program?.nome])
 
   if (program === undefined) return null
   if (program === null) return <PageHeader title="Programma non trovato" back="/programmi" />

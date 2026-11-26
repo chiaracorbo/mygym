@@ -28,7 +28,7 @@ function NotFound() {
 function Shell() {
   const { pathname } = useLocation()
   const { timer } = useTimer()
-  useEffect(() => window.scrollTo(0, 0), [pathname])
+  useEffect(() => { window.scrollTo(0, 0) }, [pathname])
   return (
     // Spazio in fondo per navigazione e, se attivo, mini-timer.
     <main className={`mx-auto min-h-dvh max-w-xl px-4 ${timer ? 'pb-80' : 'pb-32'}`}>

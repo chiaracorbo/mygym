@@ -13,16 +13,17 @@ import { SortableList } from '../components/SortableList'
 
 export default function DayEditPage() {
   const { programId = '', dayId = '' } = useParams()
-  const day = useLiveQuery(() => db.days.get(dayId), [dayId])
+  const day = useLiveQuery(async () => (await db.days.get(dayId)) ?? null, [dayId])
   const templates = useLiveQuery(() => templatesOf(dayId), [dayId]) ?? []
   const exercises = useLiveQuery(() => db.exercises.toArray(), []) ?? []
   const exById = new Map(exercises.map((e) => [e.id, e]))
   const [nome, setNome] = useState('')
   const [picking, setPicking] = useState(false)
   const [open, setOpen] = useState<string | null>(null)
-  useEffect(() => setNome(day?.nome ?? ''), [day?.nome])
+  useEffect(() => { setNome(day?.nome ?? '') }, [day?.nome])
 
-  if (!day) return null
+  if (day === undefined) return null
+  if (day === null) return <PageHeader title="Giornata non trovata" back={`/programmi/${programId}`} />
 
   return (
     <>

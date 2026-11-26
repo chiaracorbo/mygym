@@ -21,7 +21,7 @@ export function NumberField({
   decimal?: boolean
 }) {
   const [text, setText] = useState(fmtNum(value))
-  useEffect(() => setText(fmtNum(value)), [value])
+  useEffect(() => { setText(fmtNum(value)) }, [value])
   const bump = (d: number) => {
     const next = Math.max(min, Math.round(((value ?? 0) + d) * 100) / 100)
     onChange(next)

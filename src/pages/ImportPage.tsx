@@ -122,7 +122,7 @@ export default function ImportPage() {
             ))}
           </ul>
           <p className="mt-4 text-muted" role="status">
-            {inclusi.length} esercizi da salvare{esclusi > 0 ? `, ${esclusi} righe escluse o da sistemare` : ''}.
+            {inclusi.length} esercizi da salvare{esclusi === 1 ? ', 1 riga esclusa o da sistemare' : esclusi > 1 ? `, ${esclusi} righe escluse o da sistemare` : ''}.
           </p>
           <div className="mt-3 grid grid-cols-2 gap-3">
             <button type="button" className="btn-dark" onClick={() => setRows(null)}>
