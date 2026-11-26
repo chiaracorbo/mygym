@@ -1,27 +1,37 @@
-import { Route, Routes } from 'react-router-dom'
+import { useEffect } from 'react'
+import { Link, Route, Routes, useLocation } from 'react-router-dom'
 import { BottomNav } from './components/BottomNav'
 import { TimerDock } from './components/TimerDock'
-import { TimerProvider } from './components/TimerProvider'
-import ProgramsPage from './pages/ProgramsPage'
-import ProgramEditPage from './pages/ProgramEditPage'
+import { TimerProvider, useTimer } from './components/TimerProvider'
 import DayEditPage from './pages/DayEditPage'
-import ImportPage from './pages/ImportPage'
-import HomePage from './pages/HomePage'
-import SessionPage from './pages/SessionPage'
-import LibraryPage from './pages/LibraryPage'
-import TutorialPage from './pages/TutorialPage'
 import ExerciseEditPage from './pages/ExerciseEditPage'
-import HistoryPage from './pages/HistoryPage'
 import HistoryDetailPage from './pages/HistoryDetailPage'
+import HistoryPage from './pages/HistoryPage'
+import HomePage from './pages/HomePage'
+import ImportPage from './pages/ImportPage'
+import LibraryPage from './pages/LibraryPage'
+import ProgramEditPage from './pages/ProgramEditPage'
+import ProgramsPage from './pages/ProgramsPage'
+import SessionPage from './pages/SessionPage'
+import SettingsPage from './pages/SettingsPage'
+import TutorialPage from './pages/TutorialPage'
 
-function Placeholder({ title }: { title: string }) {
-  return <h1 className="pt-6 text-2xl font-semibold">{title}</h1>
+function NotFound() {
+  return (
+    <div className="pt-10 text-center">
+      <h1 className="text-2xl font-semibold">Pagina non trovata</h1>
+      <Link to="/" className="btn-lime mt-6 px-8">Torna all'allenamento</Link>
+    </div>
+  )
 }
 
-export default function App() {
+function Shell() {
+  const { pathname } = useLocation()
+  const { timer } = useTimer()
+  useEffect(() => window.scrollTo(0, 0), [pathname])
   return (
-    <TimerProvider>
-    <div className="mx-auto min-h-dvh max-w-xl px-4 pb-48">
+    // Spazio in fondo per navigazione e, se attivo, mini-timer.
+    <main className={`mx-auto min-h-dvh max-w-xl px-4 ${timer ? 'pb-80' : 'pb-32'}`}>
       <Routes>
         <Route path="/" element={<HomePage />} />
         <Route path="/sessione" element={<SessionPage />} />
@@ -35,11 +45,19 @@ export default function App() {
         <Route path="/libreria/:exerciseId/modifica" element={<ExerciseEditPage />} />
         <Route path="/cronologia" element={<HistoryPage />} />
         <Route path="/cronologia/:sessionId" element={<HistoryDetailPage />} />
-        <Route path="*" element={<Placeholder title="Pagina non trovata" />} />
+        <Route path="/impostazioni" element={<SettingsPage />} />
+        <Route path="*" element={<NotFound />} />
       </Routes>
+    </main>
+  )
+}
+
+export default function App() {
+  return (
+    <TimerProvider>
+      <Shell />
       <TimerDock />
       <BottomNav />
-    </div>
     </TimerProvider>
   )
 }
