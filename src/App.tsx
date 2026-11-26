@@ -8,6 +8,9 @@ import DayEditPage from './pages/DayEditPage'
 import ImportPage from './pages/ImportPage'
 import HomePage from './pages/HomePage'
 import SessionPage from './pages/SessionPage'
+import LibraryPage from './pages/LibraryPage'
+import TutorialPage from './pages/TutorialPage'
+import ExerciseEditPage from './pages/ExerciseEditPage'
 
 function Placeholder({ title }: { title: string }) {
   return <h1 className="pt-6 text-2xl font-semibold">{title}</h1>
@@ -24,6 +27,10 @@ export default function App() {
         <Route path="/programmi/:programId" element={<ProgramEditPage />} />
         <Route path="/programmi/:programId/giornate/:dayId" element={<DayEditPage />} />
         <Route path="/importa" element={<ImportPage />} />
+        <Route path="/libreria" element={<LibraryPage />} />
+        <Route path="/libreria/nuovo" element={<ExerciseEditPage />} />
+        <Route path="/libreria/:exerciseId" element={<TutorialPage />} />
+        <Route path="/libreria/:exerciseId/modifica" element={<ExerciseEditPage />} />
         <Route path="*" element={<Placeholder title="Pagina non trovata" />} />
       </Routes>
       <TimerDock />
