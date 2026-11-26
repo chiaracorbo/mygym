@@ -6,6 +6,9 @@ import './index.css'
 import App from './App'
 import { ErrorBoundary } from './components/ErrorBoundary'
 
+// Chiede al browser di non cancellare IndexedDB quando lo spazio scarseggia (best effort).
+void navigator.storage?.persist?.().catch(() => undefined)
+
 ReactDOM.createRoot(document.getElementById('root')!).render(
   <React.StrictMode>
     <ErrorBoundary>

@@ -99,3 +99,42 @@ React + TypeScript + Vite, PWA con service worker (precache anche delle immagini
 7. Tutto funziona in modalità aereo dopo la prima apertura.
 8. Dopo "Termina allenamento" la sessione compare nello storico.
 9. L'app è installabile e raggiungibile all'indirizzo GitHub Pages.
+
+## Decisioni prese
+
+### 26 novembre 2026 — v1
+
+**Prese prima dello sviluppo (prompt della v1)**
+- Questo giro sostituisce la regola "proponi e aspetta conferma per ogni funzione": la v1 è stata implementata tutta insieme, con revisione finale tramite pull request.
+- Nome repo `mygym`; app servita da `/mygym/` (`base` di Vite, `start_url` e `scope` del manifest, scope del service worker).
+- Stack: React + TypeScript + Vite, Tailwind, Dexie (IndexedDB), `vite-plugin-pwa`, dnd-kit. Routing con HashRouter (URL tipo `/mygym/#/sessione`) per evitare i 404 di GitHub Pages.
+- Interfaccia solo in italiano. Licenza MIT per il codice e per i testi dei tutorial.
+- Timer di recupero: parte in automatico quando segno un esercizio come fatto (disattivabile in Impostazioni); recupero predefinito 90 s, configurabile.
+- Import rapido incluso, con anteprima modificabile e righe non riconosciute segnalate.
+- Esportazione/importazione JSON di tutti i dati inclusa in Impostazioni (anticipata rispetto al brief).
+- Libreria iniziale di circa 30 esercizi con tutorial testuali scritti per il progetto; nessuna immagine dal web; immagini mie caricate dall'app, convertite in WebP (lato lungo max 1200 px) e salvate in IndexedDB.
+- Solo dati di esempio fittizi nella repo.
+
+**Prese durante lo sviluppo, senza consultarti**
+- *Dipendenze aggiuntive*: `react-router-dom` (HashRouter); `dexie-react-hooks` 4.x (le schermate si aggiornano da sole quando cambiano i dati; la 1.x non funziona con Dexie 4); `@dnd-kit/sortable` e `@dnd-kit/utilities` (parti di dnd-kit per le liste riordinabili); `@fontsource-variable/outfit` (font geometrico simile al riferimento, servito dall'app e quindi disponibile offline, licenza OFL); `vitest` per i test; `postcss` e `autoprefixer` richiesti da Tailwind.
+- *Riferimenti visivi*: come stile ho usato solo l'immagine con le tre schermate scure e lime. Gli screenshot WhatsApp mostrano un'app esistente (tema blu) e non li ho usati né come stile né come struttura.
+- *Stile*: sfondo `#0b0b0c`, card `#17181a` con angoli da 28 px, accento lime `#dcf563` con testo scuro `#111208`, pastiglie rotonde da 56 px nella navigazione, numeri grandi con cifre a larghezza fissa. Icone disegnate da zero nel codice.
+- *Navigazione*: 5 pastiglie con sola icona (Allenamento, Programmi, Libreria, Cronologia, Impostazioni), con etichetta accessibile.
+- *Home*: propone l'ultimo programma usato e la giornata successiva all'ultima completata, quindi spesso basta un tap su "Inizia"; scegliere un'altra giornata porta a 2 tap.
+- *Sessione*: ogni riga ha un cerchio di spunta (1 tap per "fatto" e 1 per annullare), l'area centrale che apre i dettagli e un pulsante "i" per il tutorial. Nei dettagli: peso del giorno (passi da 2,5 kg), pulsante timer e pulsante grande "Fatto". Dopo "Fatto" si apre il prossimo esercizio da fare.
+- *Una sola sessione in corso alla volta*; dalla home si può annullare (non finisce nello storico). "Termina" chiede conferma, avvisando se mancano esercizi.
+- *Peso*: il programma cambia solo con "Aggiorna il programma con questo peso", mostrato quando il peso del giorno differisce da quello del programma.
+- *Cardio*: alla spunta la durata effettiva viene presa dal timer collegato all'esercizio, altrimenti dalla durata target; minuti e km restano modificabili. L'avvio automatico del recupero vale solo per gli esercizi di forza.
+- *Timer*: un solo timer attivo alla volta. Il pannello del timer è il mini-timer stesso, fisso sopra la navigazione in tutte le schermate (sessione compresa), con +15/−15/Salta per il recupero e avvio/pausa/azzera per cardio e cronometro. Lo stato del timer è salvato in IndexedDB.
+- *Allarme in ritardo*: se torno nell'app più di 5 s dopo la fine del tempo, niente suono né vibrazione in ritardo; il timer mostra "finito".
+- *Avviso sul telefono bloccato*: banner discreto nel mini-timer al primo utilizzo, finché non tocco "Ho capito"; si può far riapparire da Impostazioni.
+- *Impostazioni aggiuntive*: suono e vibrazione disattivabili separatamente.
+- *Import rapido*: separatori virgola, punto e virgola o tabulazione; decimali con la virgola (`22,5kg`); recupero con `90s`; una riga `Nome:` o `# Nome` apre una giornata; testo libero salvato come nota. Le righe con problemi restano visibili, evidenziate con il motivo e il testo originale, ed escluse dal salvataggio finché non le sistemo. Gli esercizi che non esistono in libreria vengono creati (gruppo "Altro" o "Cardio"). Si può creare un programma nuovo o aggiungere a uno esistente (giornate con lo stesso nome vengono unite).
+- *Programmi*: un programma nuovo parte con 3 giornate vuote (A, B, C). Gli esercizi si aggiungono scegliendone più di uno insieme dalla libreria (ricerca e creazione al volo), con valori iniziali 3×10 o 20 min. Riordino trascinando la maniglia (tocco prolungato) o da tastiera.
+- *Eliminazioni*: eliminare un programma non tocca lo storico; un esercizio di libreria usato in un programma non si può eliminare.
+- *Tutorial*: schermata dedicata (`#/libreria/<id>`) con preparazione, esecuzione a passi numerati, errori comuni e immagini; segnaposto neutro se non ci sono immagini.
+- *Modello dati* (estende quello indicativo): `Exercise.tutorial` ha in più `preparazione`; `Exercise.predefinito` distingue la libreria iniziale; `Program.creatoIl`; `Session` ha anche `programId`, `dayId` e `finitaIl`; `SessionExercise` conserva sia i target (`pesoKgTarget`, `durataMinTarget`) sia gli effettivi (`pesoKgEffettivo`, `durataEffettivaMin`), più `exerciseId`, `templateId`, `tipo`, `recuperoSec`, `distanzaKm`, `note` e `completatoIl`. Tabelle in più: `images` (blob WebP) e `kv` (impostazioni, timer, preferenze).
+- *Backup JSON*: formato versionato (`app: "mygym"`, `formato: 1`), immagini in base64, stato del timer escluso. L'import valida il file, mostra un riepilogo e sostituisce tutti i dati solo dopo conferma.
+- *Persistenza*: all'avvio l'app chiede al browser lo storage persistente (`navigator.storage.persist`), per ridurre il rischio che i dati vengano cancellati automaticamente.
+- *Conferme*: per ora uso le finestre di conferma native del browser.
+- *Deploy*: il workflow esegue anche i test prima della build; si può avviare anche a mano (`workflow_dispatch`).
