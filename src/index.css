@@ -1,0 +1,53 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+@layer base {
+  html { -webkit-tap-highlight-color: transparent; }
+  html, body { background: #0b0b0c; color: #f4f5f0; }
+  body {
+    @apply font-sans antialiased;
+    font-size: 17px;
+    min-height: 100dvh;
+    overscroll-behavior-y: contain;
+  }
+  /* Focus visibile per tastiera e lettori di schermo */
+  :focus-visible {
+    outline: 3px solid #dcf563;
+    outline-offset: 3px;
+    border-radius: 12px;
+  }
+  input, select, textarea { font-size: 17px; }
+  .tabular { font-variant-numeric: tabular-nums; }
+}
+
+@layer components {
+  .card { @apply rounded-card bg-surface p-5; }
+  .btn {
+    @apply inline-flex min-h-touch items-center justify-center gap-2 rounded-full px-5 font-semibold
+      transition-colors disabled:opacity-40;
+  }
+  .btn-lime { @apply btn bg-lime text-lime-ink active:bg-lime-soft; }
+  .btn-dark { @apply btn bg-raised text-ink active:bg-line; }
+  .btn-ghost { @apply btn text-ink active:bg-raised; }
+  .btn-danger { @apply btn bg-raised text-danger active:bg-line; }
+  .icon-btn {
+    @apply inline-flex h-12 w-12 shrink-0 items-center justify-center rounded-full bg-raised text-ink
+      active:bg-line;
+  }
+  .field {
+    @apply min-h-touch w-full rounded-tile border border-line bg-raised px-4 text-ink
+      placeholder:text-muted focus:border-lime focus:outline-none;
+  }
+  .label { @apply mb-1 block text-sm font-medium text-muted; }
+  .chip { @apply inline-flex items-center rounded-full px-3 py-1 text-sm font-medium; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
+}

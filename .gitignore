@@ -1,0 +1,12 @@
+# Node
+node_modules/
+dist/
+dev-dist/
+coverage/
+*.log
+npm-debug.log*
+.vite/
+.DS_Store
+.env
+.env.*
+*.local
