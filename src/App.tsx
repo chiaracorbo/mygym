@@ -1,5 +1,7 @@
 import { Route, Routes } from 'react-router-dom'
 import { BottomNav } from './components/BottomNav'
+import { TimerDock } from './components/TimerDock'
+import { TimerProvider } from './components/TimerProvider'
 import ProgramsPage from './pages/ProgramsPage'
 import ProgramEditPage from './pages/ProgramEditPage'
 import DayEditPage from './pages/DayEditPage'
@@ -11,7 +13,8 @@ function Placeholder({ title }: { title: string }) {
 
 export default function App() {
   return (
-    <div className="mx-auto min-h-dvh max-w-xl px-4 pb-40">
+    <TimerProvider>
+    <div className="mx-auto min-h-dvh max-w-xl px-4 pb-48">
       <Routes>
         <Route path="/" element={<Placeholder title="Allenamento" />} />
         <Route path="/programmi" element={<ProgramsPage />} />
@@ -20,7 +23,9 @@ export default function App() {
         <Route path="/importa" element={<ImportPage />} />
         <Route path="*" element={<Placeholder title="Pagina non trovata" />} />
       </Routes>
+      <TimerDock />
       <BottomNav />
     </div>
+    </TimerProvider>
   )
 }
