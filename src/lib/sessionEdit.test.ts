@@ -56,11 +56,23 @@ describe('modifiche all\'elenco', () => {
     expect(s.esercizi[4]).toMatchObject({ durataMinTarget: 20, serie: [] })
     const latId = s.esercizi[1].id
     s = removeExercise(s, latId)
-    expect(s.rimossi).toEqual([{ templateId: 'tB', exerciseId: 'lat', nome: 'lat' }])
+    expect(s.rimossi).toMatchObject([{ templateId: 'tB', exerciseId: 'lat', nome: 'lat' }])
     s = removeExercise(s, s.esercizi[2].id) // curl, aggiunto: non va nei rimossi
     expect(s.rimossi).toHaveLength(1)
     s = reorderExercises(s, [s.esercizi[1].id, s.esercizi[0].id, s.esercizi[2].id])
     expect(s.esercizi.map((e) => e.nome)).toEqual(['squat', 'panca', 'tapis'])
+  })
+})
+
+describe('togliere e rimettere lo stesso esercizio', () => {
+  it('lo ripristina com\'era, senza voci di aggiunta o rimozione', () => {
+    let s = setSetWeight(fresh(), 1, 0, 33)
+    const lat = s.esercizi[1]
+    s = removeExercise(s, lat.id)
+    s = addExercises(s, [ex('lat')], makeId)
+    expect(s.esercizi[2]).toEqual(lat)
+    expect(s.rimossi).toEqual([])
+    expect(diffWithProgram(s, templates()).map((m) => m.tipo).sort()).toEqual(['ordine', 'valori'])
   })
 })
 

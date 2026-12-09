@@ -109,7 +109,7 @@ export interface Session {
   stato: StatoSessione
   esercizi: SessionExercise[]
   /** esercizi del programma tolti durante la sessione */
-  rimossi?: { templateId: string; exerciseId: string; nome: string }[]
+  rimossi?: { templateId: string; exerciseId: string; nome: string; esercizio?: SessionExercise }[]
 }
 
 export interface Settings {

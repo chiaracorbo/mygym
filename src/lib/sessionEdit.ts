@@ -32,18 +32,29 @@ export function canRemoveLastSet(e: SessionExercise) {
 
 // ── Modifiche all'elenco
 
-/** Aggiunge esercizi dalla libreria in fondo alla sessione, con valori iniziali 3×10 o 20 min. */
+/**
+ * Aggiunge esercizi dalla libreria in fondo alla sessione, con valori iniziali
+ * 3×10 o 20 min. Se un esercizio era stato tolto oggi, torna com'era.
+ */
 export function addExercises(s: Session, exs: Exercise[], makeId: () => string): Session {
-  const nuovi: SessionExercise[] = exs.map((ex) => ({
-    id: makeId(),
-    exerciseId: ex.id,
-    nome: ex.nome,
-    tipo: ex.tipo,
-    serie: ex.tipo === 'forza' ? makeSets(3, 10, undefined) : [],
-    durataMinTarget: ex.tipo === 'cardio' ? 20 : undefined,
-    completato: false,
-  }))
-  return { ...s, esercizi: [...s.esercizi, ...nuovi] }
+  let rimossi = [...(s.rimossi ?? [])]
+  const nuovi: SessionExercise[] = exs.map((ex) => {
+    const r = rimossi.find((x) => x.exerciseId === ex.id && x.esercizio)
+    if (r) {
+      rimossi = rimossi.filter((x) => x !== r)
+      return r.esercizio!
+    }
+    return {
+      id: makeId(),
+      exerciseId: ex.id,
+      nome: ex.nome,
+      tipo: ex.tipo,
+      serie: ex.tipo === 'forza' ? makeSets(3, 10, undefined) : [],
+      durataMinTarget: ex.tipo === 'cardio' ? 20 : undefined,
+      completato: false,
+    }
+  })
+  return { ...s, esercizi: [...s.esercizi, ...nuovi], rimossi: s.rimossi ? rimossi : undefined }
 }
 
 /** Toglie un esercizio; se veniva dal programma lo ricorda, per poterlo togliere anche dal programma. */
@@ -53,7 +64,9 @@ export function removeExercise(s: Session, exId: string): Session {
   return {
     ...s,
     esercizi: s.esercizi.filter((x) => x.id !== exId),
-    rimossi: e.templateId ? [...(s.rimossi ?? []), { templateId: e.templateId, exerciseId: e.exerciseId, nome: e.nome }] : s.rimossi,
+    rimossi: e.templateId
+      ? [...(s.rimossi ?? []), { templateId: e.templateId, exerciseId: e.exerciseId, nome: e.nome, esercizio: e }]
+      : s.rimossi,
   }
 }
 

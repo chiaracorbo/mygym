@@ -43,9 +43,10 @@ export function TimerDock() {
           )}
           <div className="flex items-center gap-3">
             <div className="min-w-0 flex-1">
-              <p className={`truncate text-sm ${finished ? 'text-lime-ink/80' : 'text-muted'}`}>
-                {finished ? `${TITOLI[timer.kind]} finito` : TITOLI[timer.kind]}
-                {timer.label ? ` · ${timer.label}` : ''}
+              {/* Prima l'esercizio e la serie, che su schermi stretti sono l'informazione utile. */}
+              <p className={`truncate text-sm ${finished ? 'text-lime-ink/80' : 'text-muted'}`} title={`${TITOLI[timer.kind]}${timer.label ? ` · ${timer.label}` : ''}`}>
+                {timer.label && <span className="sr-only">{TITOLI[timer.kind]}: </span>}
+                {finished ? `Finito · ${timer.label || TITOLI[timer.kind]}` : timer.label || TITOLI[timer.kind]}
               </p>
               <p className="tabular text-5xl font-semibold leading-tight" role="timer" aria-live="off">
                 {fmtClock(ms)}

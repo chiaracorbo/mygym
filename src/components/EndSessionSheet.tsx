@@ -37,7 +37,7 @@ export function EndSessionSheet({ s, onCancel, onConfirm }: { s: Session; onCanc
       <div className="mx-auto max-h-[90dvh] w-full max-w-xl overflow-y-auto rounded-t-card bg-surface px-5 pt-5" style={{ paddingBottom: 'calc(env(safe-area-inset-bottom) + 20px)' }}>
         <h2 id="termina-titolo" className="text-2xl font-semibold">Termina allenamento</h2>
         <p className="tabular mt-1 text-muted">
-          {fatti === totale ? `Hai fatto tutti i ${totale} esercizi.` : `Hai fatto ${fatti} esercizi su ${totale}.`}
+          {totale === 0 ? 'Nessun esercizio in elenco.' : fatti === totale ? totale === 1 ? 'Hai fatto l\'esercizio.' : `Hai fatto tutti i ${totale} esercizi.` : `Hai fatto ${fatti} ${fatti === 1 ? 'esercizio' : 'esercizi'} su ${totale}.`}
         </p>
 
         {all.length > 0 && (
