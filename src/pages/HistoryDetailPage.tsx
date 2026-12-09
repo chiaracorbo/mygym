@@ -1,7 +1,7 @@
 import { useNavigate, useParams } from 'react-router-dom'
 import { useLiveQuery } from 'dexie-react-hooks'
 import { db } from '../db/db'
-import { fmtDate, fmtNum, fmtSessionExercise, fmtTime } from '../lib/format'
+import { fmtDate, fmtSessionExercise, fmtSet, fmtTarget, fmtTime } from '../lib/format'
 import { progress } from '../lib/session'
 import { Icon } from '../components/Icon'
 import { PageHeader } from '../components/PageHeader'
@@ -33,19 +33,33 @@ export default function HistoryDetailPage() {
         <ProgressRing done={fatti} total={totale} />
       </section>
       <ul className="space-y-2">
-        {s.esercizi.map((e, i) => (
-          <li key={i} className="flex min-h-[60px] items-center gap-3 rounded-tile bg-surface px-4 py-2">
-            <span className={`flex h-8 w-8 shrink-0 items-center justify-center rounded-full ${e.completato ? 'bg-lime text-lime-ink' : 'bg-raised text-muted'}`}>
-              <Icon name={e.completato ? 'check' : 'minus'} size={18} />
-            </span>
-            <span className="min-w-0 flex-1">
-              <span className={`block truncate font-medium ${e.completato ? '' : 'text-muted'}`}>{e.nome}</span>
-              <span className="tabular block text-sm text-muted">
-                {fmtSessionExercise(e)}
-                {e.tipo === 'forza' && e.pesoKgTarget !== e.pesoKgEffettivo && ` (programma: ${fmtNum(e.pesoKgTarget) || '0'} kg)`}
+        {s.esercizi.map((e) => (
+          <li key={e.id} className="rounded-tile bg-surface px-4 py-3">
+            <div className="flex items-center gap-3">
+              <span className={`flex h-8 w-8 shrink-0 items-center justify-center rounded-full ${e.completato ? 'bg-lime text-lime-ink' : 'bg-raised text-muted'}`}>
+                <Icon name={e.completato ? 'check' : 'minus'} size={18} />
               </span>
-            </span>
-            <span className="sr-only">{e.completato ? 'fatto' : 'non fatto'}</span>
+              <span className="min-w-0 flex-1">
+                <span className={`block truncate font-medium ${e.completato ? '' : 'text-muted'}`}>{e.nome}</span>
+                {e.tipo === 'cardio' && <span className="tabular block text-sm text-muted">{fmtSessionExercise(e)}</span>}
+                {e.tipo === 'forza' && e.programma && (
+                  <span className="tabular block text-sm text-muted">
+                    Programma: {fmtTarget('forza', { serie: e.programma.serie, ripetizioni: e.programma.ripetizioni, pesoKg: e.programma.pesoKg })}
+                  </span>
+                )}
+              </span>
+              <span className="sr-only">{e.completato ? 'fatto' : 'non fatto'}</span>
+            </div>
+            {e.tipo === 'forza' && e.serie.length > 0 && (
+              <ol className="tabular mt-2 grid grid-cols-2 gap-x-3 gap-y-1 pl-11 text-sm">
+                {e.serie.map((x) => (
+                  <li key={x.numero} className={x.completata ? '' : 'text-muted'}>
+                    <span className="text-muted">S{x.numero}</span> {fmtSet(x)}
+                    {x.completata ? <span className="sr-only"> completata</span> : <span className="sr-only"> non completata</span>}
+                  </li>
+                ))}
+              </ol>
+            )}
           </li>
         ))}
       </ul>

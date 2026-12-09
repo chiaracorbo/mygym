@@ -1,4 +1,4 @@
-import type { ExerciseTemplate, SessionExercise, TipoEsercizio } from '../db/types'
+import type { ExerciseTemplate, SerieSessione, SessionExercise, TipoEsercizio } from '../db/types'
 
 export function fmtNum(n: number | undefined): string {
   if (n === undefined || Number.isNaN(n)) return ''
@@ -25,14 +25,29 @@ export function fmtTemplate(tipo: TipoEsercizio, t: ExerciseTemplate) {
   return fmtTarget(tipo, t)
 }
 
+/** Riassunto di un esercizio della sessione, es. "3×10 · 24 kg" o "3 serie · 8–10 rip · 24–26 kg". */
 export function fmtSessionExercise(e: SessionExercise) {
-  return fmtTarget(e.tipo, {
-    serie: e.serie,
-    ripetizioni: e.ripetizioni,
-    pesoKg: e.pesoKgEffettivo,
-    durataMin: e.durataEffettivaMin ?? e.durataMinTarget,
-    distanzaKm: e.distanzaKm,
-  })
+  if (e.tipo === 'cardio') {
+    return fmtTarget('cardio', { durataMin: e.durataEffettivaMin ?? e.durataMinTarget, distanzaKm: e.distanzaKm })
+  }
+  const range = (vals: (number | undefined)[], unit = '') => {
+    const v = vals.filter((x): x is number => x !== undefined)
+    if (!v.length) return ''
+    const lo = Math.min(...v)
+    const hi = Math.max(...v)
+    return (lo === hi ? fmtNum(lo) : `${fmtNum(lo)}–${fmtNum(hi)}`) + unit
+  }
+  const reps = range(e.serie.map((x) => x.ripetizioniEffettive))
+  const kg = range(e.serie.map((x) => x.pesoKg), ' kg')
+  const n = e.serie.length
+  const head = reps && !reps.includes('–') ? `${n}×${reps}` : `${n} serie${reps ? ` · ${reps} rip` : ''}`
+  return [head, kg].filter(Boolean).join(' · ')
+}
+
+/** Una serie, es. "10 × 24 kg". */
+export function fmtSet(x: SerieSessione) {
+  const reps = x.ripetizioniEffettive ?? '?'
+  return x.pesoKg ? `${reps} × ${fmtNum(x.pesoKg)} kg` : `${reps} rip`
 }
 
 export function fmtClock(ms: number): string {

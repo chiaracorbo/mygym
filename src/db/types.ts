@@ -57,16 +57,36 @@ export interface ExerciseTemplate {
 
 export type StatoSessione = 'in_corso' | 'completata'
 
+/** Una serie di un esercizio di forza, con i valori effettivi. */
+export interface SerieSessione {
+  /** 1, 2, 3… */
+  numero: number
+  ripetizioniTarget?: number
+  ripetizioniEffettive?: number
+  pesoKg?: number
+  completata: boolean
+}
+
+/** Valori del programma all'avvio della sessione (assente per gli esercizi aggiunti in sessione). */
+export interface ValoriProgramma {
+  serie?: number
+  ripetizioni?: number
+  pesoKg?: number
+  recuperoSec?: number
+  durataMin?: number
+  distanzaKm?: number
+}
+
 /** Copia dei dati del programma del giorno, con i valori effettivi. */
 export interface SessionExercise {
+  /** identificativo stabile dentro la sessione */
+  id: string
   templateId?: string
   exerciseId: string
   nome: string
   tipo: TipoEsercizio
-  serie?: number
-  ripetizioni?: number
-  pesoKgTarget?: number
-  pesoKgEffettivo?: number
+  /** serie dell'esercizio di forza; vuoto per il cardio */
+  serie: SerieSessione[]
   recuperoSec?: number
   durataMinTarget?: number
   durataEffettivaMin?: number
@@ -74,6 +94,7 @@ export interface SessionExercise {
   note?: string
   completato: boolean
   completatoIl?: number
+  programma?: ValoriProgramma
 }
 
 export interface Session {
@@ -92,6 +113,8 @@ export interface Session {
 export interface Settings {
   recuperoDefaultSec: number
   avvioAutomaticoRecupero: boolean
+  /** passo dei pulsanti − / + del peso */
+  passoPesoKg: number
   suono: boolean
   vibrazione: boolean
 }
@@ -99,6 +122,7 @@ export interface Settings {
 export const DEFAULT_SETTINGS: Settings = {
   recuperoDefaultSec: 90,
   avvioAutomaticoRecupero: true,
+  passoPesoKg: 2.5,
   suono: true,
   vibrazione: true,
 }

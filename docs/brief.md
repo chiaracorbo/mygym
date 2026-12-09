@@ -54,6 +54,11 @@ Struttura e flussi delle schermate sono da progettare da zero partendo dalle esi
   - Pulsante grande "Fatto" per completare l'esercizio; completamento reversibile, mai bloccato.
 - Avanzamento (es. 4/9 esercizi) e "Termina allenamento".
 - Il peso è pre-compilato dal programma e modificabile in sessione. Il valore effettivo viene salvato nello storico; il programma originale non cambia salvo mia scelta esplicita.
+- Peso per ogni serie (dal 2026-12-09): nella riga espansa di un esercizio di forza c'è una riga per serie (Serie 1, 2, 3…) con:
+  - peso in kg pre-compilato dal programma, o dalla serie precedente se l'ho cambiato, modificabile con − / + (passo 1 o 2,5 kg, da Impostazioni) e con il campo numerico;
+  - ripetizioni effettive, pre-compilate dal target e modificabili;
+  - spunta "serie completata".
+  Quando tutte le serie sono spuntate l'esercizio è "fatto" da solo. "Fatto" sull'esercizio completa in un tap tutte le serie rimaste; tutto resta reversibile. Il cardio resta con durata e distanza. Lo storico mostra peso e ripetizioni di ogni serie.
 - La sessione in corso sopravvive alla chiusura dell'app.
 
 ## Timer
@@ -84,7 +89,9 @@ Account/login, sincronizzazione cloud, grafici di progressione, piani nutriziona
 - Day { id, programId, nome, ordine }
 - ExerciseTemplate { id, dayId, exerciseId, serie, ripetizioni, pesoKg, recuperoSec, durataMin, distanzaKm, note, ordine }
 - Session { id, programNome, dayNome, data, stato, esercizi[] (copia con valori effettivi) }
-- SessionExercise { nome, serie, ripetizioni, pesoKgEffettivo, durataEffettiva, completato }
+- SessionExercise { id, nome, tipo, serie[] (vuoto per il cardio), recuperoSec, durataEffettiva, distanzaKm, completato, programma (valori del programma all'avvio) }
+- SerieSessione { numero, ripetizioniTarget, ripetizioniEffettive, pesoKg, completata }
+- Dal 2026-12-09 (schema Dexie v2) `SessionExercise` non ha più `serie` come numero, `ripetizioni` e `pesoKgEffettivo`: le sessioni esistenti sono convertite copiando il vecchio peso su tutte le serie.
 
 ## Stack proposto (modificabile)
 React + TypeScript + Vite, PWA con service worker (precache anche delle immagini dei tutorial), dati locali su IndexedDB (Dexie), Tailwind per lo stile, deploy su GitHub Pages. Nessun backend. Contro: i dati restano sul dispositivo; se cancello i dati del browser o cambio telefono li perdo (da mitigare con export JSON).
@@ -138,3 +145,16 @@ React + TypeScript + Vite, PWA con service worker (precache anche delle immagini
 - *Persistenza*: all'avvio l'app chiede al browser lo storage persistente (`navigator.storage.persist`), per ridurre il rischio che i dati vengano cancellati automaticamente.
 - *Conferme*: per ora uso le finestre di conferma native del browser.
 - *Deploy*: il workflow esegue anche i test prima della build; si può avviare anche a mano (`workflow_dispatch`).
+
+### 2026-12-09 — Modifiche alla sessione
+
+**Peso per ogni serie**
+- `SessionExercise.serie` diventa un elenco di serie `{ numero, ripetizioniTarget, ripetizioniEffettive, pesoKg, completata }`. Spariscono `ripetizioni`, `pesoKgTarget` e `pesoKgEffettivo`.
+- Ogni esercizio della sessione ha in più un `id` stabile e `programma`, cioè i valori del programma all'avvio (serie, ripetizioni, peso, recupero, durata, distanza). Lo storico li usa come riferimento.
+- Migrazione allo schema Dexie v2: tutte le sessioni, quella in corso e lo storico, vengono convertite. Il vecchio peso unico va su tutte le serie, le ripetizioni diventano target ed effettive, "fatto" diventa la spunta di ogni serie. Senza numero di serie si crea una serie sola, per non perdere il peso. La migrazione è a senso unico.
+- Il formato del backup JSON passa a 2; i backup di formato 1 vengono convertiti con la stessa migrazione al momento dell'import.
+- Pre-compilazione dalla serie precedente: se cambio il peso della serie N, cambiano anche le serie successive non spuntate che avevano ancora lo stesso peso di N. Le ripetizioni non si propagano.
+- Il passo dei pulsanti − / + del peso è un'impostazione unica: 1 kg oppure 2,5 kg (predefinito).
+- "Annulla fatto" sull'esercizio toglie la spunta a tutte le serie.
+- Dipendenza di sviluppo in più: `fake-indexeddb`, per provare la migrazione su un vero database v1 nei test.
+

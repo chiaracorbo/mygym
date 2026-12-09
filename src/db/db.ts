@@ -1,5 +1,6 @@
 import Dexie, { type Table } from 'dexie'
 import { LIBRARY } from './library'
+import { migrateSession } from '../lib/migrations'
 import { DEFAULT_SETTINGS, type Day, type Exercise, type ExerciseTemplate, type KeyValue, type Program, type Session, type Settings, type StoredImage } from './types'
 
 export class GymDB extends Dexie {
@@ -11,8 +12,8 @@ export class GymDB extends Dexie {
   sessions!: Table<Session, string>
   kv!: Table<KeyValue, string>
 
-  constructor() {
-    super('mygym')
+  constructor(name = 'mygym') {
+    super(name)
     this.version(1).stores({
       exercises: 'id, nome, gruppoMuscolare, tipo',
       images: 'id',
@@ -22,6 +23,17 @@ export class GymDB extends Dexie {
       sessions: 'id, stato, data',
       kv: 'key',
     })
+    // v2: ogni esercizio di forza della sessione ha le sue serie (peso e ripetizioni per serie).
+    this.version(2)
+      .stores({})
+      .upgrade((tx) =>
+        tx
+          .table('sessions')
+          .toCollection()
+          .modify((s, ref) => {
+            ref.value = migrateSession(s)
+          }),
+      )
     this.on('populate', (tx) => {
       tx.table('exercises').bulkAdd(LIBRARY)
     })

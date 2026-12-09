@@ -52,6 +52,23 @@ export default function SettingsPage() {
         <h2 className="text-xl font-semibold">Timer</h2>
         <NumberField label="Recupero predefinito" suffix="s" step={15} min={5} value={s.recuperoDefaultSec} onChange={(v) => updateSettings({ recuperoDefaultSec: v ?? 90 })} />
         <Toggle label="Avvia il recupero quando segno «Fatto»" checked={s.avvioAutomaticoRecupero} onChange={(v) => updateSettings({ avvioAutomaticoRecupero: v })} />
+        <div>
+          <span className="label">Passo dei pulsanti − / + del peso</span>
+          <div role="radiogroup" aria-label="Passo del peso" className="grid grid-cols-2 gap-2">
+            {[1, 2.5].map((v) => (
+              <button
+                key={v}
+                type="button"
+                role="radio"
+                aria-checked={s.passoPesoKg === v}
+                onClick={() => updateSettings({ passoPesoKg: v })}
+                className={`min-h-touch rounded-full font-semibold ${s.passoPesoKg === v ? 'bg-lime text-lime-ink' : 'bg-raised'}`}
+              >
+                {v === 1 ? '1 kg' : '2,5 kg'}
+              </button>
+            ))}
+          </div>
+        </div>
         <Toggle label="Suono a fine tempo" checked={s.suono} onChange={(v) => updateSettings({ suono: v })} />
         <Toggle label="Vibrazione a fine tempo" checked={s.vibrazione} onChange={(v) => updateSettings({ vibrazione: v })} />
         <p className="text-sm text-muted">

@@ -1,8 +1,10 @@
 // Esportazione/importazione JSON di tutti i dati. Logica pura (nessun accesso a IndexedDB).
+import { migrateSession } from './migrations'
 import type { Day, Exercise, ExerciseTemplate, KeyValue, Program, Session } from '../db/types'
 
 export const BACKUP_APP = 'mygym'
-export const BACKUP_FORMATO = 1
+/** 2: sessioni con peso per serie (dal 2026-12-09). I backup di formato 1 vengono convertiti. */
+export const BACKUP_FORMATO = 2
 
 export interface ImageRecord {
   id: string
@@ -77,7 +79,8 @@ export function parseBackup(text: string): BackupData {
     programs: d.programs ?? [],
     days: d.days ?? [],
     templates: d.templates ?? [],
-    sessions: d.sessions ?? [],
+    // formato 1: peso unico per esercizio → una voce per serie
+    sessions: (d.sessions ?? []).map((x) => migrateSession(x)),
     kv: (d.kv ?? []).filter((k) => !KV_ESCLUSE.has(k.key)),
     images: d.images ?? [],
   }

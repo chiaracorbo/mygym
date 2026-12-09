@@ -4,13 +4,14 @@ import { useLiveQuery } from 'dexie-react-hooks'
 import { activeSession, db } from '../db/db'
 import { applyWeightToProgram, endSession, saveSession } from '../db/sessions'
 import type { Session, SessionExercise } from '../db/types'
-import { fmtNum, fmtTarget } from '../lib/format'
-import { patchExercise, progress, setCompleted, weightChanged } from '../lib/session'
+import { fmtNum, fmtSessionExercise } from '../lib/format'
+import { maxWeight, patchExercise, progress, setCompleted, setSetCompleted, setSetReps, setSetWeight, setsDone, weightChanged } from '../lib/session'
 import * as T from '../lib/timer'
 import { useSettings } from '../lib/useSettings'
 import { Icon } from '../components/Icon'
 import { NumberField } from '../components/NumberField'
 import { ProgressRing } from '../components/ProgressRing'
+import { SetRow } from '../components/SetRow'
 import { useTimer } from '../components/TimerProvider'
 
 export default function SessionPage() {
@@ -85,12 +86,16 @@ export default function SessionPage() {
       <ol className="space-y-3">
         {s.esercizi.map((e, i) => (
           <ExerciseRow
-            key={i}
+            key={e.id}
             e={e}
             open={open === i}
             onToggleOpen={() => setOpen(open === i ? null : i)}
             onDone={(d) => markDone(i, d)}
             onPatch={(p) => commit(patchExercise(s, i, p))}
+            onSetDone={(k, d) => commit(setSetCompleted(s, i, k, d, Date.now()))}
+            onSetWeight={(k, v) => commit(setSetWeight(s, i, k, v))}
+            onSetReps={(k, v) => commit(setSetReps(s, i, k, v))}
+            step={settings.passoPesoKg}
             onRest={() => timer.startRest(e.recuperoSec ?? settings.recuperoDefaultSec, e.nome, i)}
             onCardio={() => timer.startCardio(e.durataMinTarget ?? 20, e.nome, i)}
             onStopwatch={() => timer.startStopwatch(e.nome, i)}
@@ -112,6 +117,10 @@ function ExerciseRow({
   onToggleOpen,
   onDone,
   onPatch,
+  onSetDone,
+  onSetWeight,
+  onSetReps,
+  step,
   onRest,
   onCardio,
   onStopwatch,
@@ -122,6 +131,10 @@ function ExerciseRow({
   onToggleOpen: () => void
   onDone: (done: boolean) => void
   onPatch: (p: Partial<SessionExercise>) => void
+  onSetDone: (setIndex: number, done: boolean) => void
+  onSetWeight: (setIndex: number, kg: number | undefined) => void
+  onSetReps: (setIndex: number, reps: number | undefined) => void
+  step: number
   onRest: () => void
   onCardio: () => void
   onStopwatch: () => void
@@ -129,11 +142,10 @@ function ExerciseRow({
 }) {
   const templateExists = useLiveQuery(async () => (e.templateId ? (await db.templates.get(e.templateId)) !== undefined : false), [e.templateId])
   const [applied, setApplied] = useState(false)
-  const target =
-    e.tipo === 'forza'
-      ? fmtTarget('forza', { serie: e.serie, ripetizioni: e.ripetizioni, pesoKg: e.pesoKgEffettivo })
-      : fmtTarget('cardio', { durataMin: e.durataEffettivaMin ?? e.durataMinTarget, distanzaKm: e.distanzaKm })
-  const panelId = `dettagli-${e.exerciseId}-${e.templateId ?? ''}`
+  const target = fmtSessionExercise(e)
+  const done = setsDone(e)
+  const stato = e.completato ? 'fatto' : e.tipo === 'forza' && done > 0 ? `${done}/${e.serie.length} serie` : 'da fare'
+  const panelId = `dettagli-${e.id}`
 
   return (
     <li className={`rounded-card transition-colors ${e.completato ? 'bg-surface/60' : 'bg-surface'} ${open ? 'ring-1 ring-line' : ''}`}>
@@ -150,7 +162,7 @@ function ExerciseRow({
         <button type="button" className="min-h-[56px] min-w-0 flex-1 text-left" aria-expanded={open} aria-controls={panelId} onClick={onToggleOpen}>
           <span className={`block truncate text-lg font-semibold ${e.completato ? 'text-muted line-through decoration-2' : ''}`}>{e.nome}</span>
           <span className="tabular block text-muted">
-            {target} · {e.completato ? 'fatto' : 'da fare'}
+            {target} · {stato}
           </span>
         </button>
         <Link to={`/libreria/${e.exerciseId}`} aria-label={`Tutorial di ${e.nome}`} className="icon-btn">
@@ -163,17 +175,31 @@ function ExerciseRow({
           {e.note && <p className="text-muted">Nota: {e.note}</p>}
           {e.tipo === 'forza' ? (
             <>
-              <NumberField label="Peso usato oggi" suffix="kg" decimal step={2.5} value={e.pesoKgEffettivo} onChange={(v) => { setApplied(false); onPatch({ pesoKgEffettivo: v }) }} />
+              <div className="space-y-2">
+                {e.serie.map((x, k) => (
+                  <SetRow
+                    key={x.numero}
+                    set={x}
+                    step={step}
+                    onWeight={(v) => {
+                      setApplied(false)
+                      onSetWeight(k, v)
+                    }}
+                    onReps={(v) => onSetReps(k, v)}
+                    onDone={(d) => onSetDone(k, d)}
+                  />
+                ))}
+              </div>
               {weightChanged(e) && templateExists && !applied && (
                 <button
                   type="button"
                   className="btn-dark w-full text-sm"
                   onClick={async () => {
-                    await applyWeightToProgram(e.templateId!, e.pesoKgEffettivo)
+                    await applyWeightToProgram(e.templateId!, maxWeight(e))
                     setApplied(true)
                   }}
                 >
-                  Aggiorna il programma con questo peso (era {fmtNum(e.pesoKgTarget) || '0'} kg)
+                  Aggiorna il programma a {fmtNum(maxWeight(e)) || '0'} kg (era {fmtNum(e.programma?.pesoKg) || '0'} kg)
                 </button>
               )}
               {applied && <p className="text-sm text-lime" role="status">Programma aggiornato.</p>}
@@ -202,7 +228,7 @@ function ExerciseRow({
             onClick={() => onDone(!e.completato)}
             className={`flex h-20 w-full items-center justify-center gap-2 rounded-full text-2xl font-semibold ${e.completato ? 'bg-raised text-ink' : 'bg-lime text-lime-ink active:bg-lime-soft'}`}
           >
-            {e.completato ? 'Annulla «fatto»' : <><Icon name="check" size={28} /> Fatto</>}
+            {e.completato ? 'Annulla «fatto»' : <><Icon name="check" size={28} /> {e.tipo === 'forza' && e.serie.length > 1 ? 'Fatto, tutte le serie' : 'Fatto'}</>}
           </button>
         </div>
       )}
