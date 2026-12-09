@@ -53,6 +53,11 @@ Struttura e flussi delle schermate sono da progettare da zero partendo dalle esi
   - Tap sulla riga = si espande con dettagli, timer e accesso al tutorial.
   - Pulsante grande "Fatto" per completare l'esercizio; completamento reversibile, mai bloccato.
 - Avanzamento (es. 4/9 esercizi) e "Termina allenamento".
+- Modificare la giornata avviata (dal 2026-12-09):
+  - nella riga espansa cambio serie ("+ Serie" / "− Serie"), ripetizioni, peso e recupero di un esercizio;
+  - con la matita in alto apro "Modifica elenco", dove aggiungo esercizi dalla libreria, li tolgo e li riordino;
+  - le modifiche valgono solo per la sessione e finiscono nello storico. La lista resta compatta: niente controlli sempre visibili.
+- "Applica anche al programma": quando tocco "Termina" un riepilogo elenca le differenze dal programma, tutte non spuntate. Il programma cambia solo per le voci che spunto (c'è "Seleziona tutte").
 - Il peso è pre-compilato dal programma e modificabile in sessione. Il valore effettivo viene salvato nello storico; il programma originale non cambia salvo mia scelta esplicita.
 - Peso per ogni serie (dal 2026-12-09): nella riga espansa di un esercizio di forza c'è una riga per serie (Serie 1, 2, 3…) con:
   - peso in kg pre-compilato dal programma, o dalla serie precedente se l'ho cambiato, modificabile con − / + (passo 1 o 2,5 kg, da Impostazioni) e con il campo numerico;
@@ -165,4 +170,23 @@ React + TypeScript + Vite, PWA con service worker (precache anche delle immagini
 - C'è sempre un solo timer: un recupero nuovo sostituisce quello attivo, anche se era un timer cardio o il cronometro.
 - Restano +15 s / −15 s / Salta, il mini-timer e il calcolo dal timestamp di fine.
 - Spuntare l'ultima serie non chiude il pannello dell'esercizio, così il pulsante "Recupero" resta a portata. Il tasto "Fatto" invece apre l'esercizio successivo, come prima.
+
+**Modificare la giornata dopo averla avviata**
+- Riga espansa di un esercizio di forza: "+ Serie" (copia l'ultima serie), "− Serie" (toglie l'ultima, solo se non è spuntata e se ne resta almeno una) e "Recupero" con − / + a passi di 15 s. Serie, ripetizioni e peso si cambiano dalle righe delle serie.
+- "Modifica elenco" (matita nell'intestazione della sessione): riordino con la maniglia, rimozione con il cestino (chiede conferma se l'esercizio era già iniziato), "+ Esercizio" dalla libreria con valori iniziali 3×10 o 20 min, poi "Fine". Fuori da questa modalità la lista è quella di prima.
+- "Applica anche al programma" sta solo nel riepilogo di "Termina", non sulle singole righe. Ogni voce è non spuntata e "Termina" applica solo quelle spuntate. Senza differenze il riepilogo mostra solo il conteggio: "Termina" resta a un tap più la conferma, come prima. Tolto il vecchio pulsante "Aggiorna il programma con questo peso".
+- Voci del riepilogo, calcolate confrontando la sessione con il programma com'è al momento di chiudere:
+  - valori (serie, ripetizioni, peso, recupero);
+  - esercizi aggiunti;
+  - esercizi tolti;
+  - ordine diverso.
+- Valori scritti nel programma per un esercizio di forza:
+  - serie = numero di serie di oggi;
+  - peso = il più alto tra le serie fatte (o tra tutte, se nessuna è fatta);
+  - ripetizioni = il valore più frequente tra le serie (a parità, il più alto).
+- Ordine: se lo applico, il programma prende l'ordine di oggi; gli esercizi tolti oggi ma non tolti dal programma restano alla loro posizione. Se non lo applico, gli esercizi aggiunti vanno in fondo.
+- Le differenze sui valori riguardano solo gli esercizi di forza. Del cardio cambiano in sessione solo i valori effettivi, quindi non viene proposto.
+- La sessione registra gli esercizi tolti (`Session.rimossi`) e lo storico li elenca; gli esercizi aggiunti in sessione sono segnati come tali.
+- Il timer ora è collegato all'esercizio tramite il suo `id` invece della posizione, perché la posizione cambia quando riordino.
+- La schermata "Termina" sostituisce la finestra di conferma nativa.
 

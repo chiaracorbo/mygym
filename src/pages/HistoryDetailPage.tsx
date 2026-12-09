@@ -41,6 +41,7 @@ export default function HistoryDetailPage() {
               </span>
               <span className="min-w-0 flex-1">
                 <span className={`block truncate font-medium ${e.completato ? '' : 'text-muted'}`}>{e.nome}</span>
+                {!e.programma && <span className="block text-sm text-lime">Aggiunto durante la sessione</span>}
                 {e.tipo === 'cardio' && <span className="tabular block text-sm text-muted">{fmtSessionExercise(e)}</span>}
                 {e.tipo === 'forza' && e.programma && (
                   <span className="tabular block text-sm text-muted">
@@ -63,6 +64,9 @@ export default function HistoryDetailPage() {
           </li>
         ))}
       </ul>
+      {s.rimossi && s.rimossi.length > 0 && (
+        <p className="mt-3 text-sm text-muted">Tolti durante la sessione: {s.rimossi.map((r) => r.nome).join(', ')}.</p>
+      )}
       <button
         type="button"
         className="btn-danger mt-6 w-full"

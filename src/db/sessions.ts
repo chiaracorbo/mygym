@@ -1,5 +1,6 @@
 import { newId } from '../lib/id'
 import { buildSession, finishSession } from '../lib/session'
+import { planApply, type Modifica } from '../lib/sessionEdit'
 import { activeSession, db, KV, setKv, templatesOf } from './db'
 import type { Session } from './types'
 
@@ -22,17 +23,25 @@ export async function saveSession(s: Session) {
   await db.sessions.put(s)
 }
 
-export async function endSession(s: Session): Promise<Session> {
+/**
+ * Chiude la sessione e la mette nello storico. Le modifiche scelte nel
+ * riepilogo ("Applica anche al programma") vengono scritte nel programma
+ * nella stessa transazione; le altre restano solo nella sessione.
+ */
+export async function endSession(s: Session, applica: Modifica[] = []): Promise<Session> {
   const done = finishSession(s, Date.now())
-  await db.sessions.put(done)
+  await db.transaction('rw', db.sessions, db.templates, db.days, async () => {
+    await db.sessions.put(done)
+    if (!applica.length || !(await db.days.get(s.dayId))) return
+    const plan = planApply(s, await templatesOf(s.dayId), applica, newId)
+    for (const u of plan.updates) await db.templates.update(u.id, u.patch)
+    await db.templates.bulkDelete(plan.deletes)
+    await db.templates.bulkAdd(plan.adds)
+    for (let i = 0; i < plan.order.length; i++) await db.templates.update(plan.order[i], { ordine: i })
+  })
   return done
 }
 
 export async function discardSession(id: string) {
   await db.sessions.delete(id)
-}
-
-/** "Aggiorna il programma con questo peso": l'unico modo in cui la sessione modifica il programma. */
-export async function applyWeightToProgram(templateId: string, pesoKg: number | undefined) {
-  await db.templates.update(templateId, { pesoKg })
 }

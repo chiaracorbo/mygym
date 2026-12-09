@@ -8,8 +8,8 @@ export interface TimerState {
   kind: TimerKind
   /** etichetta mostrata (es. nome esercizio) */
   label: string
-  /** indice dell'esercizio nella sessione, se collegato */
-  exerciseIndex?: number
+  /** id dell'esercizio della sessione a cui è collegato, se c'è */
+  ref?: string
   /** durata impostata per i conti alla rovescia (ms) */
   durationMs: number
   /** conto alla rovescia in corso: istante di fine (epoch ms) */
@@ -24,11 +24,11 @@ export interface TimerState {
   alerted: boolean
 }
 
-export function startCountdown(kind: 'recupero' | 'cardio', durationMs: number, now: number, label = '', exerciseIndex?: number): TimerState {
+export function startCountdown(kind: 'recupero' | 'cardio', durationMs: number, now: number, label = '', ref?: string): TimerState {
   return {
     kind,
     label,
-    exerciseIndex,
+    ref,
     durationMs,
     endAt: now + durationMs,
     pausedRemainingMs: null,
@@ -38,11 +38,11 @@ export function startCountdown(kind: 'recupero' | 'cardio', durationMs: number, 
   }
 }
 
-export function startStopwatch(now: number, label = '', exerciseIndex?: number): TimerState {
+export function startStopwatch(now: number, label = '', ref?: string): TimerState {
   return {
     kind: 'cronometro',
     label,
-    exerciseIndex,
+    ref,
     durationMs: 0,
     endAt: null,
     pausedRemainingMs: null,

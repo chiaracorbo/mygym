@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest'
 import type { Day, Exercise, ExerciseTemplate, Program, Session } from '../db/types'
 import {
-  buildSession, finishSession, maxWeight, progress, setCompleted, setSetCompleted, setSetReps, setSetWeight, suggestDay, weightChanged,
+  buildSession, finishSession, maxWeight, progress, setCompleted, setSetCompleted, setSetReps, setSetWeight, suggestDay,
 } from './session'
 
 const program: Program = { id: 'p1', nome: 'Programma prova', creatoIl: 0 }
@@ -81,9 +81,6 @@ describe('sessione', () => {
     expect(maxWeight(s.esercizi[0])).toBe(30)
     s = setSetCompleted(s, 0, 0, true, 1)
     expect(maxWeight(s.esercizi[0])).toBe(20)
-    expect(weightChanged(s.esercizi[0])).toBe(false)
-    s = setSetWeight(s, 0, 0, 25)
-    expect(weightChanged(s.esercizi[0])).toBe(true)
   })
 
   it('finishSession produce una copia indipendente per lo storico, con i pesi di ogni serie', () => {

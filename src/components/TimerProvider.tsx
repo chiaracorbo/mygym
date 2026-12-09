@@ -8,9 +8,10 @@ import { useSettings } from '../lib/useSettings'
 interface TimerApi {
   timer: T.TimerState | null
   now: number
-  startRest: (sec: number, label: string, exerciseIndex?: number) => void
-  startCardio: (min: number, label: string, exerciseIndex?: number) => void
-  startStopwatch: (label: string, exerciseIndex?: number) => void
+  /** Avvia un recupero; sostituisce qualsiasi timer attivo. */
+  startRest: (sec: number, label: string, ref?: string) => void
+  startCardio: (min: number, label: string, ref?: string) => void
+  startStopwatch: (label: string, ref?: string) => void
   toggle: () => void
   adjust: (sec: number) => void
   reset: () => void

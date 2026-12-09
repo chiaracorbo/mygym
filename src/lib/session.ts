@@ -64,11 +64,11 @@ export function buildSession(
   }
 }
 
-function mapExercise(s: Session, index: number, fn: (e: SessionExercise) => SessionExercise): Session {
+export function mapExercise(s: Session, index: number, fn: (e: SessionExercise) => SessionExercise): Session {
   return { ...s, esercizi: s.esercizi.map((e, i) => (i === index ? fn(e) : e)) }
 }
 
-function withDone(e: SessionExercise, completato: boolean, now: number): SessionExercise {
+export function withDone(e: SessionExercise, completato: boolean, now: number): SessionExercise {
   if (e.completato === completato) return e
   return { ...e, completato, completatoIl: completato ? now : undefined }
 }
@@ -133,11 +133,6 @@ export function maxWeight(e: SessionExercise): number | undefined {
 /** Chiude la sessione per lo storico: copia profonda con stato "completata". */
 export function finishSession(s: Session, now: number): Session {
   return { ...structuredClone(s), stato: 'completata', finitaIl: now }
-}
-
-/** Il peso usato differisce da quello del programma? */
-export function weightChanged(e: SessionExercise): boolean {
-  return e.tipo === 'forza' && e.templateId !== undefined && (maxWeight(e) ?? 0) !== (e.programma?.pesoKg ?? 0)
 }
 
 /** Giornata suggerita: quella dopo l'ultima completata dello stesso programma. */
