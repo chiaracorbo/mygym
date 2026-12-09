@@ -50,8 +50,7 @@ export default function SettingsPage() {
       <PageHeader title="Impostazioni" />
       <section className="card mb-4 space-y-4">
         <h2 className="text-xl font-semibold">Timer</h2>
-        <NumberField label="Recupero predefinito" suffix="s" step={15} min={5} value={s.recuperoDefaultSec} onChange={(v) => updateSettings({ recuperoDefaultSec: v ?? 90 })} />
-        <Toggle label="Avvia il recupero quando segno «Fatto»" checked={s.avvioAutomaticoRecupero} onChange={(v) => updateSettings({ avvioAutomaticoRecupero: v })} />
+        <NumberField label="Recupero predefinito (se l'esercizio non ne ha uno)" suffix="s" step={15} min={5} value={s.recuperoDefaultSec} onChange={(v) => updateSettings({ recuperoDefaultSec: v ?? 90 })} />
         <div>
           <span className="label">Passo dei pulsanti − / + del peso</span>
           <div role="radiogroup" aria-label="Passo del peso" className="grid grid-cols-2 gap-2">

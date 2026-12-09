@@ -112,7 +112,6 @@ export interface Session {
 
 export interface Settings {
   recuperoDefaultSec: number
-  avvioAutomaticoRecupero: boolean
   /** passo dei pulsanti − / + del peso */
   passoPesoKg: number
   suono: boolean
@@ -121,7 +120,6 @@ export interface Settings {
 
 export const DEFAULT_SETTINGS: Settings = {
   recuperoDefaultSec: 90,
-  avvioAutomaticoRecupero: true,
   passoPesoKg: 2.5,
   suono: true,
   vibrazione: true,

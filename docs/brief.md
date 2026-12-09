@@ -63,12 +63,13 @@ Struttura e flussi delle schermate sono da progettare da zero partendo dalle esi
 
 ## Timer
 - Timer di recupero: durata presa dall'esercizio (default configurabile, es. 90 s), avvio con un tap, pulsanti +15 s / −15 s e "Salta".
+- Dal 2026-12-09 il recupero si avvia solo a mano, dopo ogni serie: ogni serie ha il suo pulsante "Recupero" (almeno 48 px). Se avvio un recupero mentre un altro timer è attivo, il nuovo sostituisce il vecchio.
 - Timer cardio: conto alla rovescia sulla durata target (con possibilità di cronometro libero), avvio/pausa/reset.
 - Mini-timer sempre visibile se sto navigando altrove nell'app mentre è attivo.
 - Fine tempo: vibrazione e suono (se l'app è in primo piano). Schermo mantenuto acceso mentre il timer è attivo (Wake Lock API, con fallback silenzioso se non supportata).
 - Implementazione: salvare l'orario di fine (timestamp) e calcolare il tempo residuo da quello, non contare i secondi con setInterval, così resta corretto anche se il browser sospende la pagina.
 - Limite noto da dichiarare in app: con telefono bloccato o app in background l'allarme non è garantito.
-- Da decidere: il timer di recupero parte in automatico quando segno un esercizio come fatto, o solo su comando?
+- Il recupero parte in automatico? Deciso il 2026-12-09: solo manuale, per serie.
 
 ## Libreria esercizi e tutorial
 - Libreria di esercizi separata dai programmi: ogni esercizio ha nome, gruppo muscolare, tipo (forza/cardio) e un tutorial.
@@ -157,4 +158,11 @@ React + TypeScript + Vite, PWA con service worker (precache anche delle immagini
 - Il passo dei pulsanti − / + del peso è un'impostazione unica: 1 kg oppure 2,5 kg (predefinito).
 - "Annulla fatto" sull'esercizio toglie la spunta a tutte le serie.
 - Dipendenza di sviluppo in più: `fake-indexeddb`, per provare la migrazione su un vero database v1 nei test.
+
+**Recupero avviato a mano dopo ogni serie**
+- Il recupero si avvia solo a mano. Tolti l'avvio automatico quando segno "Fatto" (sostituisce la decisione del 26 novembre), la relativa opzione in Impostazioni e il pulsante di recupero a livello di esercizio.
+- Ogni serie ha un pulsante "Recupero" che usa la durata dell'esercizio, o il default. L'etichetta del timer indica la serie, per esempio "Panca piana · serie 2".
+- C'è sempre un solo timer: un recupero nuovo sostituisce quello attivo, anche se era un timer cardio o il cronometro.
+- Restano +15 s / −15 s / Salta, il mini-timer e il calcolo dal timestamp di fine.
+- Spuntare l'ultima serie non chiude il pannello dell'esercizio, così il pulsante "Recupero" resta a portata. Il tasto "Fatto" invece apre l'esercizio successivo, come prima.
 

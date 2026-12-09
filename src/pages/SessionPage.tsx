@@ -53,9 +53,6 @@ export default function SessionPage() {
     }
     commit(next)
     if (done) {
-      if (e.tipo === 'forza' && settings.avvioAutomaticoRecupero) {
-        timer.startRest(e.recuperoSec ?? settings.recuperoDefaultSec, e.nome, i)
-      }
       // apre il prossimo esercizio da fare
       const nextIdx = next.esercizi.findIndex((x, j) => j > i && !x.completato)
       setOpen(nextIdx >= 0 ? nextIdx : null)
@@ -96,7 +93,7 @@ export default function SessionPage() {
             onSetWeight={(k, v) => commit(setSetWeight(s, i, k, v))}
             onSetReps={(k, v) => commit(setSetReps(s, i, k, v))}
             step={settings.passoPesoKg}
-            onRest={() => timer.startRest(e.recuperoSec ?? settings.recuperoDefaultSec, e.nome, i)}
+            onRestSet={(k) => timer.startRest(e.recuperoSec ?? settings.recuperoDefaultSec, `${e.nome} · serie ${k + 1}`, i)}
             onCardio={() => timer.startCardio(e.durataMinTarget ?? 20, e.nome, i)}
             onStopwatch={() => timer.startStopwatch(e.nome, i)}
             restSec={e.recuperoSec ?? settings.recuperoDefaultSec}
@@ -121,7 +118,7 @@ function ExerciseRow({
   onSetWeight,
   onSetReps,
   step,
-  onRest,
+  onRestSet,
   onCardio,
   onStopwatch,
   restSec,
@@ -135,7 +132,8 @@ function ExerciseRow({
   onSetWeight: (setIndex: number, kg: number | undefined) => void
   onSetReps: (setIndex: number, reps: number | undefined) => void
   step: number
-  onRest: () => void
+  /** avvia il recupero dopo la serie indicata (sostituisce il timer attivo) */
+  onRestSet: (setIndex: number) => void
   onCardio: () => void
   onStopwatch: () => void
   restSec: number
@@ -187,6 +185,16 @@ function ExerciseRow({
                     }}
                     onReps={(v) => onSetReps(k, v)}
                     onDone={(d) => onSetDone(k, d)}
+                    extra={
+                      <button
+                        type="button"
+                        onClick={() => onRestSet(k)}
+                        aria-label={`Avvia il recupero di ${restSec} secondi dopo la serie ${x.numero}`}
+                        className="flex h-12 shrink-0 items-center gap-1.5 rounded-full bg-surface px-4 font-semibold active:bg-line"
+                      >
+                        <Icon name="timer" size={20} /> Recupero
+                      </button>
+                    }
                   />
                 ))}
               </div>
@@ -203,9 +211,7 @@ function ExerciseRow({
                 </button>
               )}
               {applied && <p className="text-sm text-lime" role="status">Programma aggiornato.</p>}
-              <button type="button" className="btn-dark h-14 w-full" onClick={onRest}>
-                <Icon name="timer" /> Avvia recupero · {restSec} s
-              </button>
+              <p className="text-sm text-muted">Recupero: {restSec} s. Avvialo con «Recupero» dopo ogni serie.</p>
             </>
           ) : (
             <>
