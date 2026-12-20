@@ -53,8 +53,8 @@ export default function HomePage() {
           <div className="flex items-center gap-4">
             <div className="min-w-0 flex-1">
               <p className="text-sm font-medium opacity-70">Allenamento in corso</p>
-              <h2 className="truncate text-2xl font-semibold">{active.dayNome}</h2>
-              <p className="truncate opacity-70">{active.programNome}</p>
+              <h2 className="text-2xl font-semibold leading-tight">{active.dayNome}</h2>
+              <p className="leading-snug opacity-70">{active.programNome}</p>
             </div>
             <ProgressRing done={fatti} total={totale} dark />
           </div>
@@ -111,7 +111,7 @@ export default function HomePage() {
           {day && (
             <section className="mt-4 rounded-card bg-lime p-5 text-lime-ink">
               <p className="text-sm font-medium opacity-70">{programs.find((p) => p.id === programId)?.nome}</p>
-              <h2 className="text-3xl font-semibold">{day.nome}</h2>
+              <h2 className="text-3xl font-semibold leading-tight">{day.nome}</h2>
               <p className="opacity-70">{preview.length} esercizi</p>
               <button
                 type="button"
@@ -129,7 +129,7 @@ export default function HomePage() {
           <ul className="mt-5 space-y-2">
             {preview.map(({ t, ex }) => (
               <li key={t.id} className="flex min-h-[56px] items-center justify-between gap-3 rounded-tile bg-surface px-4">
-                <span className="line-clamp-2 min-w-0 py-2 font-medium leading-snug">{ex?.nome}</span>
+                <span className="min-w-0 py-2 font-medium leading-snug">{ex?.nome}</span>
                 <span className="tabular shrink-0 text-muted">{ex ? fmtTemplate(ex.tipo, t) : ''}</span>
               </li>
             ))}

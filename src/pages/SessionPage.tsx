@@ -78,8 +78,8 @@ export default function SessionPage() {
     <>
       <header className="flex items-center gap-4 pb-4 pt-6">
         <div className="min-w-0 flex-1">
-          <p className="truncate text-muted">{s.programNome}</p>
-          <h1 className="truncate text-3xl font-semibold">{s.dayNome}</h1>
+          <p className="leading-snug text-muted">{s.groupNome ? `${s.groupNome} · ` : ''}{s.programNome}</p>
+          <h1 className="text-3xl font-semibold leading-tight">{s.dayNome}</h1>
           <p className="tabular text-muted">
             {fatti}/{totale} esercizi
           </p>
@@ -174,8 +174,8 @@ function EditList({
           <div className="flex items-center gap-1 rounded-tile bg-surface p-2">
             {handle}
             <span className="min-w-0 flex-1 px-1">
-              <span className="block truncate font-semibold">{e.nome}</span>
-              <span className="tabular block truncate text-sm text-muted">
+              <span className="block font-semibold leading-snug">{e.nome}</span>
+              <span className="tabular block text-sm text-muted">
                 {fmtSessionExercise(e)}
                 {!e.templateId && ' · aggiunto oggi'}
               </span>
@@ -250,7 +250,8 @@ function ExerciseRow({
           <Icon name="check" size={28} />
         </button>
         <button type="button" className="min-h-[56px] min-w-0 flex-1 text-left" aria-expanded={open} aria-controls={panelId} onClick={onToggleOpen}>
-          <span className={`block truncate text-lg font-semibold ${e.completato ? 'text-muted line-through decoration-2' : ''}`}>{e.nome}</span>
+          {/* Chiusa: massimo 2 righe. Aperta: il nome intero, senza tagli. */}
+          <span className={`block text-lg font-semibold leading-snug ${open ? '' : 'line-clamp-2'} ${e.completato ? 'text-muted line-through decoration-2' : ''}`}>{e.nome}</span>
           <span className="tabular block text-muted">
             {fmtSessionExercise(e)} · {stato}
           </span>

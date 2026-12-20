@@ -60,7 +60,7 @@ export default function DayEditPage() {
                   onClick={() => setOpen(isOpen ? null : t.id)}
                 >
                   <span className="flex-1">
-                    <span className="block font-semibold">{ex?.nome ?? 'Esercizio eliminato'}</span>
+                    <span className="block font-semibold leading-snug">{ex?.nome ?? 'Esercizio eliminato'}</span>
                     <span className="tabular text-muted">{ex ? fmtTemplate(ex.tipo, t) : ''}</span>
                   </span>
                   <Icon name="down" className={`text-muted transition-transform ${isOpen ? 'rotate-180' : ''}`} />

@@ -20,7 +20,7 @@ export function DayPicker({ days, value, onChange }: { days: Day[]; value?: stri
             <span className={`flex h-9 w-9 items-center justify-center rounded-full text-base font-semibold ${on ? 'bg-bg text-ink' : 'bg-raised'}`}>
               {String.fromCharCode(65 + i)}
             </span>
-            <span className="line-clamp-1 text-xs font-medium">{d.nome}</span>
+            <span className="line-clamp-2 text-center text-xs font-medium leading-tight">{d.nome}</span>
           </button>
         )
       })}

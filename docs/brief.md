@@ -55,6 +55,7 @@ Struttura e flussi delle schermate sono da progettare da zero partendo dalle esi
   - Dal 2026-12-20: in alto un pulsante "Gruppo · Programma" apre un pannello con i gruppi e i loro programmi. La home riapre l'ultimo programma usato (e quindi il suo gruppo) e suggerisce la giornata: di solito scelgo solo giornata e "Inizia".
 - Sessione: elenco verticale di TUTTI gli esercizi, sempre visibile, senza carosello.
   - Ogni riga: nome, target (es. 3×10 · 24 kg), stato (da fare / fatto).
+  - Nomi lunghi (dal 2026-12-20): nella riga chiusa il nome va su massimo 2 righe, sempre a 18px; nella riga espansa si legge intero. Nelle altre liste i nomi vanno a capo, senza tagli.
   - Tap sulla riga = si espande con dettagli, timer e accesso al tutorial.
   - Pulsante grande "Fatto" per completare l'esercizio; completamento reversibile, mai bloccato.
 - Avanzamento (es. 4/9 esercizi) e "Termina allenamento".
@@ -206,4 +207,9 @@ React + TypeScript + Vite, PWA con service worker (precache anche delle immagini
 - Spostare un programma in un altro gruppo lo mette in fondo a quel gruppo. Eliminare un gruppo mette i suoi programmi in fondo a "Senza gruppo", nel loro ordine.
 - Home: non c'è una "ultima scelta del gruppo" separata. Riapro l'ultimo programma avviato e il gruppo è il suo. Il pannello di scelta mostra gruppi e programmi insieme: cambiare programma costa 2 tap anche in un altro gruppo.
 - Storico: la sessione salva il nome del gruppo all'avvio (`groupNome`). Le sessioni passate restano come sono, senza gruppo.
+
+**Nomi lunghi**
+- Solo la riga chiusa della sessione limita il nome a 2 righe: lì serve che la lista resti compatta. Aperta la riga, il limite sparisce.
+- Altrove (anteprima in home, Modifica elenco, storico e dettaglio, intestazioni delle pagine e della sessione) i nomi vanno a capo per intero: lì un taglio avrebbe nascosto il nome senza un posto dove leggerlo. Nelle capsule delle giornate in home il nome va su 2 righe; intero si legge subito sotto, nel riquadro lime.
+- Interlinea compatta (`leading-snug`/`leading-tight`); dimensioni del testo invariate, target touch sempre ≥ 48px.
 

@@ -22,7 +22,7 @@ export default function HistoryDetailPage() {
       <section className="card mb-4 flex items-center gap-4">
         <div className="min-w-0 flex-1">
           <p className="text-sm text-muted first-letter:uppercase">{fmtDate(s.data)}</p>
-          <h2 className="truncate text-2xl font-semibold">{s.dayNome}</h2>
+          <h2 className="text-2xl font-semibold leading-tight">{s.dayNome}</h2>
           <p className="leading-snug text-muted">{s.groupNome ? `${s.groupNome} · ` : ''}{s.programNome}</p>
           <p className="tabular mt-1 text-sm text-muted">
             {fmtTime(s.data)}
@@ -40,7 +40,7 @@ export default function HistoryDetailPage() {
                 <Icon name={e.completato ? 'check' : 'minus'} size={18} />
               </span>
               <span className="min-w-0 flex-1">
-                <span className={`block truncate font-medium ${e.completato ? '' : 'text-muted'}`}>{e.nome}</span>
+                <span className={`block font-medium leading-snug ${e.completato ? '' : 'text-muted'}`}>{e.nome}</span>
                 {!e.programma && <span className="block text-sm text-lime">Aggiunto durante la sessione</span>}
                 {e.tipo === 'cardio' && <span className="tabular block text-sm text-muted">{fmtSessionExercise(e)}</span>}
                 {e.tipo === 'forza' && e.programma && (

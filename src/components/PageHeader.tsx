@@ -16,7 +16,7 @@ export function PageHeader({ title, back, action }: { title: string; back?: bool
           <Icon name="back" />
         </button>
       )}
-      <h1 className="flex-1 truncate text-2xl font-semibold">{title}</h1>
+      <h1 className="min-w-0 flex-1 text-2xl font-semibold leading-tight">{title}</h1>
       {action}
     </header>
   )

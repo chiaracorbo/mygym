@@ -21,7 +21,7 @@ export default function HistoryPage() {
               <Link to={`/cronologia/${s.id}`} className="flex min-h-[68px] items-center gap-3 rounded-tile bg-surface px-4 py-2 active:bg-raised">
                 <span className="min-w-0 flex-1">
                   <span className="block text-sm text-muted first-letter:uppercase">{fmtDate(s.data)}</span>
-                  <span className="block truncate font-semibold">{s.dayNome}</span>
+                  <span className="block font-semibold leading-snug">{s.dayNome}</span>
                   <span className="block text-sm leading-snug text-muted">{s.groupNome ? `${s.groupNome} · ` : ''}{s.programNome}</span>
                 </span>
                 <span className="tabular chip bg-raised">{fatti}/{totale}</span>
