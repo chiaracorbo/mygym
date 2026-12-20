@@ -53,7 +53,8 @@ Struttura e flussi delle schermate sono da progettare da zero partendo dalle esi
 
 ## Sezione 2: Allenamento
 - Home: scelta del programma e della giornata, pulsante "Inizia" (max 2 tap).
-  - Dal 2026-12-20: in alto un pulsante "Gruppo · Programma" apre un pannello con i gruppi e i loro programmi. La home riapre l'ultimo programma usato (e quindi il suo gruppo) e suggerisce la giornata: di solito scelgo solo giornata e "Inizia".
+  - Dal 2026-12-20: in alto le capsule dei gruppi ("Senza gruppo" in fondo, solo se ha programmi; nessuna capsula se c'è un solo gruppo). Sotto, le giornate di tutti i programmi del gruppo scelto, in elenco, col nome del programma come titolo. Tocco la giornata, poi "Inizia" nel riquadro lime.
+  - La home riapre il gruppo dell'ultimo programma usato e suggerisce la giornata successiva all'ultima fatta in quel programma: di solito basta "Inizia" (1 tap), oppure giornata e "Inizia" (2 tap).
 - Sessione: elenco verticale di TUTTI gli esercizi, sempre visibile, senza carosello.
   - Ogni riga: nome, target (es. 3×10 · 24 kg), stato (da fare / fatto).
   - Nomi lunghi (dal 2026-12-20): nella riga chiusa il nome va su massimo 2 righe, sempre a 18px; nella riga espansa si legge intero. Nelle altre liste i nomi vanno a capo, senza tagli.
@@ -207,7 +208,8 @@ React + TypeScript + Vite, PWA con service worker (precache anche delle immagini
 - Un gruppo vuoto compare in Programmi (con "+" per creare un programma dentro) ma non nel pannello della home.
 - Duplicare un gruppo lo mette subito dopo l'originale, con nome "… (copia)"; i programmi copiati tengono il loro nome. Duplicare un programma lo mette in fondo al suo gruppo.
 - Spostare un programma in un altro gruppo lo mette in fondo a quel gruppo. Eliminare un gruppo mette i suoi programmi in fondo a "Senza gruppo", nel loro ordine.
-- Home: non c'è una "ultima scelta del gruppo" separata. Riapro l'ultimo programma avviato e il gruppo è il suo. Il pannello di scelta mostra gruppi e programmi insieme: cambiare programma costa 2 tap anche in un altro gruppo.
+- Home: non c'è una "ultima scelta del gruppo" separata. Riapro l'ultimo programma avviato e il gruppo è il suo.
+- Home rivista lo stesso giorno, su mia richiesta: al posto del pannello "Gruppo · Programma" ci sono le capsule dei gruppi e, sotto, l'elenco delle giornate del gruppo divise per programma (scelta "Elenco con titoli"). Ogni giornata mostra lettera, nome e numero di esercizi. Il riquadro lime con "Inizia" sta sotto l'elenco, seguito dagli esercizi della giornata. Un programma senza giornate mostra il collegamento per aggiungerne. Le capsule delle giornate (`DayPicker`) non servono più e sono state tolte.
 - Storico: la sessione salva il nome del gruppo all'avvio (`groupNome`). Le sessioni passate restano come sono, senza gruppo.
 
 **Nomi lunghi**
