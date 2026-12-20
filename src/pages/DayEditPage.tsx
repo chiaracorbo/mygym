@@ -91,14 +91,14 @@ function TemplateEditor({ t, ex }: { t: ExerciseTemplate; ex: Exercise }) {
     <div className="space-y-4 px-2 pb-3 pt-2">
       {ex.tipo === 'forza' ? (
         <>
-          <div className="grid grid-cols-2 gap-3">
+          <div className="grid gap-3 min-[420px]:grid-cols-2">
             <NumberField label="Serie" value={t.serie} onChange={(v) => set({ serie: v })} />
             <NumberField label="Ripetizioni" value={t.ripetizioni} onChange={(v) => set({ ripetizioni: v })} />
           </div>
           <NumberField label="Peso" suffix="kg" decimal step={2.5} value={t.pesoKg} onChange={(v) => set({ pesoKg: v })} />
         </>
       ) : (
-        <div className="grid grid-cols-2 gap-3">
+        <div className="grid gap-3 min-[420px]:grid-cols-2">
           <NumberField label="Durata" suffix="min" value={t.durataMin} onChange={(v) => set({ durataMin: v })} step={5} />
           <NumberField label="Distanza" suffix="km" decimal step={0.5} value={t.distanzaKm} onChange={(v) => set({ distanzaKm: v })} />
         </div>

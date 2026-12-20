@@ -214,6 +214,7 @@ React + TypeScript + Vite, PWA con service worker (precache anche delle immagini
 - Solo la riga chiusa della sessione limita il nome a 2 righe: lì serve che la lista resti compatta. Aperta la riga, il limite sparisce.
 - Altrove (anteprima in home, Modifica elenco, storico e dettaglio, intestazioni delle pagine e della sessione) i nomi vanno a capo per intero: lì un taglio avrebbe nascosto il nome senza un posto dove leggerlo. Nelle capsule delle giornate in home il nome va su 2 righe; intero si legge subito sotto, nel riquadro lime.
 - Interlinea compatta (`leading-snug`/`leading-tight`); dimensioni del testo invariate, target touch sempre ≥ 48px.
+- Verificando a 360px è emerso che due campi numerici affiancati (Serie e Ripetizioni nell'editor giornata, Minuti e Distanza del cardio in sessione) lasciavano il valore illeggibile: sotto i 420px di larghezza ora vanno uno sotto l'altro.
 
 
 

@@ -264,7 +264,7 @@ function ExerciseRow({
         </button>
         <button type="button" className="min-h-[56px] min-w-0 flex-1 text-left" aria-expanded={open} aria-controls={panelId} onClick={onToggleOpen}>
           {/* Chiusa: massimo 2 righe. Aperta: il nome intero, senza tagli. */}
-          <span className={`block text-lg font-semibold leading-snug ${open ? '' : 'line-clamp-2'} ${e.completato ? 'text-muted line-through decoration-2' : ''}`}>{e.nome}</span>
+          <span className={`text-lg font-semibold leading-snug ${open ? 'block' : 'line-clamp-2'} ${e.completato ? 'text-muted line-through decoration-2' : ''}`}>{e.nome}</span>
           <span className="tabular block text-muted">
             {e.note && <Icon name="note" size={18} className="mr-1 inline-block -translate-y-px align-middle" />}
             {e.note && <span className="sr-only">Ha una nota. </span>}
@@ -322,7 +322,7 @@ function ExerciseRow({
             </>
           ) : (
             <>
-              <div className="grid grid-cols-2 gap-3">
+              <div className="grid gap-3 min-[420px]:grid-cols-2">
                 <NumberField label="Minuti fatti" suffix="min" value={e.durataEffettivaMin} onChange={(v) => onPatch({ durataEffettivaMin: v })} />
                 <NumberField label="Distanza" suffix="km" decimal step={0.5} value={e.distanzaKm} onChange={(v) => onPatch({ distanzaKm: v })} />
               </div>
