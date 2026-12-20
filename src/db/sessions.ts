@@ -12,7 +12,8 @@ export async function startSession(programId: string, dayId: string): Promise<Se
   if (!program || !day) throw new Error('Programma o giornata non trovati')
   const templates = await templatesOf(dayId)
   const exercises = new Map((await db.exercises.toArray()).map((e) => [e.id, e]))
-  const s = buildSession(newId(), program, day, templates, exercises, Date.now())
+  const group = program.groupId ? await db.groups.get(program.groupId) : undefined
+  const s = buildSession(newId(), program, day, templates, exercises, Date.now(), group?.nome)
   await db.sessions.add(s)
   await setKv(KV.ultimoProgramma, programId)
   return s

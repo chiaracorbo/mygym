@@ -1,11 +1,13 @@
 import Dexie, { type Table } from 'dexie'
 import { LIBRARY } from './library'
 import { migrateSession } from '../lib/migrations'
-import { DEFAULT_SETTINGS, type Day, type Exercise, type ExerciseTemplate, type KeyValue, type Program, type Session, type Settings, type StoredImage } from './types'
+import { migratePrograms } from '../lib/groups'
+import { DEFAULT_SETTINGS, type Day, type Exercise, type ExerciseTemplate, type Group, type KeyValue, type Program, type Session, type Settings, type StoredImage } from './types'
 
 export class GymDB extends Dexie {
   exercises!: Table<Exercise, string>
   images!: Table<StoredImage, string>
+  groups!: Table<Group, string>
   programs!: Table<Program, string>
   days!: Table<Day, string>
   templates!: Table<ExerciseTemplate, string>
@@ -34,6 +36,15 @@ export class GymDB extends Dexie {
             ref.value = migrateSession(s)
           }),
       )
+    // v3 (2026-12-20): gruppi di programmi. I programmi esistenti restano senza gruppo
+    // e ricevono un ordine in base alla data di creazione.
+    this.version(3)
+      .stores({ groups: 'id, ordine', programs: 'id, creatoIl, groupId, ordine' })
+      .upgrade(async (tx) => {
+        const t = tx.table('programs')
+        const migrated = migratePrograms(await t.toArray())
+        await t.bulkPut(migrated)
+      })
     this.on('populate', (tx) => {
       tx.table('exercises').bulkAdd(LIBRARY)
     })
@@ -69,6 +80,11 @@ export async function getSettings(): Promise<Settings> {
 export async function updateSettings(patch: Partial<Settings>) {
   const cur = await getSettings()
   await setKv(KV.settings, { ...cur, ...patch })
+}
+
+/** Gruppi in ordine. */
+export async function allGroups() {
+  return db.groups.orderBy('ordine').toArray()
 }
 
 /** Giornate di un programma, ordinate. */

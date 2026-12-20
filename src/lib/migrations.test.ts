@@ -71,7 +71,7 @@ describe('migrazione dello schema Dexie v1 → v2', () => {
     // 2. riapertura con lo schema attuale: parte l'upgrade
     const db = new GymDB(name)
     await db.open()
-    expect(db.verno).toBe(2)
+    expect(db.verno).toBe(3)
     const sessions: Session[] = await db.sessions.orderBy('id').toArray()
     expect(sessions.map((s) => s.id)).toEqual(['in-corso', 'storico'])
     const [corso, storico] = sessions
@@ -87,6 +87,56 @@ describe('migrazione dello schema Dexie v1 → v2', () => {
     // l'indice per stato funziona ancora (la sessione in corso si ritrova)
     expect((await db.sessions.where('stato').equals('in_corso').first())?.id).toBe('in-corso')
     expect(await db.programs.count()).toBe(1)
+    db.close()
+  })
+})
+
+describe('migrazione dello schema Dexie v2 → v3 (gruppi)', () => {
+  it('conserva programmi, giornate, esercizi, sessione in corso e storico; i programmi finiscono in "Senza gruppo"', async () => {
+    const name = 'mygym-test-migrazione-v3'
+    // database com'era in v2 (Dexie salva la versione ×10), con dati fittizi
+    const old = new Dexie(name)
+    old.version(2).stores({
+      exercises: 'id, nome, gruppoMuscolare, tipo', images: 'id', programs: 'id, creatoIl',
+      days: 'id, programId, ordine', templates: 'id, dayId, exerciseId, ordine', sessions: 'id, stato, data', kv: 'key',
+    })
+    await old.open()
+    await old.table('programs').bulkAdd([
+      { id: 'pB', nome: 'Full body', creatoIl: 200 },
+      { id: 'pA', nome: 'Push Pull Leg', creatoIl: 100 },
+    ])
+    await old.table('days').bulkAdd([
+      { id: 'd1', programId: 'pA', nome: 'Push', ordine: 0 },
+      { id: 'd2', programId: 'pA', nome: 'Pull', ordine: 1 },
+      { id: 'd3', programId: 'pB', nome: 'Unica', ordine: 0 },
+    ])
+    await old.table('templates').bulkAdd([
+      { id: 't1', dayId: 'd1', exerciseId: 'panca', serie: 3, ripetizioni: 10, pesoKg: 20, note: 'lenta', ordine: 0 },
+      { id: 't2', dayId: 'd3', exerciseId: 'squat', serie: 4, ripetizioni: 8, ordine: 0 },
+    ])
+    const corso = migrateSession(sessionV1('in-corso', 'in_corso'))
+    const storico = migrateSession(sessionV1('storico', 'completata'))
+    await old.table('sessions').bulkAdd([corso, storico])
+    await old.table('kv').put({ key: 'ultimoProgramma', value: 'pB' })
+    old.close()
+
+    const db = new GymDB(name)
+    await db.open()
+    expect(db.verno).toBe(3)
+    const programs = await db.programs.orderBy('ordine').toArray()
+    expect(programs.map((p) => [p.id, p.ordine, p.groupId])).toEqual([['pA', 0, undefined], ['pB', 1, undefined]])
+    expect(await db.groups.count()).toBe(0)
+    expect(await db.days.count()).toBe(3)
+    expect(await db.templates.get('t1')).toMatchObject({ note: 'lenta', pesoKg: 20 })
+    // le sessioni non cambiano: niente nome del gruppo inventato per il passato
+    expect(await db.sessions.get('in-corso')).toEqual(corso)
+    expect(await db.sessions.get('storico')).toEqual(storico)
+    expect((await db.sessions.where('stato').equals('in_corso').first())?.id).toBe('in-corso')
+    expect((await db.kv.get('ultimoProgramma'))?.value).toBe('pB')
+    // il nuovo indice per gruppo funziona
+    await db.groups.add({ id: 'g', nome: 'Inverno 2026', ordine: 0 })
+    await db.programs.update('pB', { groupId: 'g' })
+    expect((await db.programs.where('groupId').equals('g').toArray()).map((p) => p.id)).toEqual(['pB'])
     db.close()
   })
 })

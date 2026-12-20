@@ -1,7 +1,9 @@
 import { useEffect, useState } from 'react'
 import { Link, useNavigate, useParams } from 'react-router-dom'
 import { useLiveQuery } from 'dexie-react-hooks'
-import { db, daysOf } from '../db/db'
+import { allGroups, db, daysOf } from '../db/db'
+import { moveProgram } from '../db/groups'
+import { SENZA_GRUPPO } from '../lib/groups'
 import { addDay, deleteDay, deleteProgram, duplicateProgram, saveOrder } from '../db/programs'
 import { Icon } from '../components/Icon'
 import { PageHeader } from '../components/PageHeader'
@@ -12,6 +14,7 @@ export default function ProgramEditPage() {
   const navigate = useNavigate()
   const program = useLiveQuery(async () => (await db.programs.get(programId)) ?? null, [programId])
   const days = useLiveQuery(() => daysOf(programId), [programId]) ?? []
+  const groups = useLiveQuery(() => allGroups(), []) ?? []
   const counts = useLiveQuery(async () => {
     const out: Record<string, number> = {}
     for (const d of await daysOf(programId)) out[d.id] = await db.templates.where('dayId').equals(d.id).count()
@@ -29,11 +32,23 @@ export default function ProgramEditPage() {
       <label className="label" htmlFor="nome-programma">Nome</label>
       <input
         id="nome-programma"
-        className="field mb-6 text-lg font-semibold"
+        className="field mb-4 text-lg font-semibold"
         value={nome}
         onChange={(e) => setNome(e.target.value)}
         onBlur={() => nome.trim() && db.programs.update(programId, { nome: nome.trim() })}
       />
+      <label className="label" htmlFor="gruppo-programma">Gruppo</label>
+      <select
+        id="gruppo-programma"
+        className="field mb-6 appearance-none text-base"
+        value={program.groupId && groups.some((g) => g.id === program.groupId) ? program.groupId : ''}
+        onChange={(e) => moveProgram(programId, e.target.value || undefined)}
+      >
+        {groups.map((g) => (
+          <option key={g.id} value={g.id}>{g.nome}</option>
+        ))}
+        <option value="">{SENZA_GRUPPO}</option>
+      </select>
       <div className="mb-3 flex items-center justify-between">
         <h2 className="text-xl font-semibold">Giornate</h2>
         <button type="button" className="btn-dark" onClick={async () => navigate(`/programmi/${programId}/giornate/${await addDay(programId)}`)}>

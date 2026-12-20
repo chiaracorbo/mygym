@@ -2,7 +2,7 @@ import { newId } from '../lib/id'
 import { normalizeName } from '../lib/format'
 import type { ParsedRow } from '../lib/importParser'
 import { db, daysOf, templatesOf } from './db'
-import { findOrCreateExercise } from './programs'
+import { endOfGroup, findOrCreateExercise } from './programs'
 
 /**
  * Salva le righe dell'import. Se programId è dato, aggiunge le giornate a quel
@@ -12,7 +12,7 @@ export async function saveImport(rows: ParsedRow[], opts: { programId?: string; 
   let programId = opts.programId
   if (!programId) {
     programId = newId()
-    await db.programs.add({ id: programId, nome: opts.nuovoNome?.trim() || 'Programma importato', creatoIl: Date.now() })
+    await db.programs.add({ id: programId, nome: opts.nuovoNome?.trim() || 'Programma importato', creatoIl: Date.now(), ordine: await endOfGroup(undefined) })
   }
   const days = await daysOf(programId)
   const dayIdByName = new Map(days.map((d) => [normalizeName(d.nome), d.id]))

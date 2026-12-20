@@ -1,12 +1,18 @@
 import { newId } from '../lib/id'
 import { normalizeName } from '../lib/format'
+import { copyName, nextOrdine } from '../lib/groups'
 import { db, daysOf, templatesOf } from './db'
 import type { Day, Exercise, ExerciseTemplate, Program, TipoEsercizio } from './types'
 
-export async function createProgram(nome: string, numGiornate = 1): Promise<string> {
+/** Posizione in fondo al gruppo (da chiamare dentro una transazione che include `programs`). */
+export async function endOfGroup(groupId: string | undefined) {
+  return nextOrdine(await db.programs.toArray(), groupId)
+}
+
+export async function createProgram(nome: string, numGiornate = 1, groupId?: string): Promise<string> {
   const id = newId()
   await db.transaction('rw', db.programs, db.days, async () => {
-    await db.programs.add({ id, nome, creatoIl: Date.now() })
+    await db.programs.add({ id, nome, creatoIl: Date.now(), groupId, ordine: await endOfGroup(groupId) })
     for (let i = 0; i < numGiornate; i++) {
       await db.days.add({ id: newId(), programId: id, nome: `Giornata ${String.fromCharCode(65 + i)}`, ordine: i })
     }
@@ -23,20 +29,29 @@ export async function deleteProgram(programId: string) {
   })
 }
 
-export async function duplicateProgram(programId: string): Promise<string | undefined> {
-  const src = await db.programs.get(programId)
-  if (!src) return
+/**
+ * Copia un programma con giornate ed esercizi (da chiamare dentro una
+ * transazione su programs, days e templates).
+ */
+export async function copyProgram(src: Program, target: { nome: string; groupId?: string; ordine?: number }): Promise<string> {
   const id = newId()
-  await db.transaction('rw', db.programs, db.days, db.templates, async () => {
-    await db.programs.add({ id, nome: `${src.nome} (copia)`, creatoIl: Date.now() })
-    for (const d of await daysOf(programId)) {
-      const dayId = newId()
-      await db.days.add({ ...d, id: dayId, programId: id })
-      const ts = await templatesOf(d.id)
-      await db.templates.bulkAdd(ts.map((t) => ({ ...t, id: newId(), dayId })))
-    }
-  })
+  await db.programs.add({ id, nome: target.nome, creatoIl: Date.now(), groupId: target.groupId, ordine: target.ordine ?? (await endOfGroup(target.groupId)) })
+  for (const d of await daysOf(src.id)) {
+    const dayId = newId()
+    await db.days.add({ ...d, id: dayId, programId: id })
+    const ts = await templatesOf(d.id)
+    await db.templates.bulkAdd(ts.map((t) => ({ ...t, id: newId(), dayId })))
+  }
   return id
+}
+
+/** Duplica un programma nello stesso gruppo, in fondo. */
+export async function duplicateProgram(programId: string): Promise<string | undefined> {
+  return db.transaction('rw', db.programs, db.days, db.templates, async () => {
+    const src = await db.programs.get(programId)
+    if (!src) return undefined
+    return copyProgram(src, { nome: copyName(src.nome), groupId: src.groupId })
+  })
 }
 
 export async function addDay(programId: string, nome?: string): Promise<string> {
@@ -58,9 +73,9 @@ export async function deleteDay(dayId: string) {
   })
 }
 
-/** Salva un nuovo ordine (array di id) per giornate o esercizi. */
-export async function saveOrder(table: 'days' | 'templates', ids: string[]) {
-  const t = table === 'days' ? db.days : db.templates
+/** Salva un nuovo ordine (array di id) per giornate, esercizi, programmi di un gruppo o gruppi. */
+export async function saveOrder(table: 'days' | 'templates' | 'programs' | 'groups', ids: string[]) {
+  const t = { days: db.days, templates: db.templates, programs: db.programs, groups: db.groups }[table] as unknown as typeof db.days
   await db.transaction('rw', t, async () => {
     for (let i = 0; i < ids.length; i++) await t.update(ids[i], { ordine: i })
   })
@@ -115,7 +130,7 @@ export async function createSampleProgram(): Promise<string> {
   }
   const programId = newId()
   await db.transaction('rw', db.programs, db.days, db.templates, async () => {
-    await db.programs.add({ id: programId, nome: 'Esempio · Spinta Tirata Gambe', creatoIl: Date.now() })
+    await db.programs.add({ id: programId, nome: 'Esempio · Spinta Tirata Gambe', creatoIl: Date.now(), ordine: await endOfGroup(undefined) })
     let o = 0
     for (const [dayName, rows] of Object.entries(plan)) {
       const day: Day = { id: newId(), programId, nome: dayName, ordine: o++ }

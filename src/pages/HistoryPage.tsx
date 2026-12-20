@@ -22,7 +22,7 @@ export default function HistoryPage() {
                 <span className="min-w-0 flex-1">
                   <span className="block text-sm text-muted first-letter:uppercase">{fmtDate(s.data)}</span>
                   <span className="block truncate font-semibold">{s.dayNome}</span>
-                  <span className="block truncate text-sm text-muted">{s.programNome}</span>
+                  <span className="block text-sm leading-snug text-muted">{s.groupNome ? `${s.groupNome} · ` : ''}{s.programNome}</span>
                 </span>
                 <span className="tabular chip bg-raised">{fatti}/{totale}</span>
                 <Icon name="chevron" className="text-muted" />

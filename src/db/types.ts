@@ -28,10 +28,22 @@ export interface StoredImage {
   height: number
 }
 
+/** Raccoglie più programmi (es. "Inverno 2026"). Dal 2026-12-20. */
+export interface Group {
+  id: string
+  nome: string
+  /** posizione tra i gruppi */
+  ordine: number
+}
+
 export interface Program {
   id: string
   nome: string
   creatoIl: number
+  /** gruppo di appartenenza; assente = "Senza gruppo" */
+  groupId?: string
+  /** posizione dentro il gruppo (o dentro "Senza gruppo") */
+  ordine: number
 }
 
 export interface Day {
@@ -103,6 +115,8 @@ export interface Session {
   dayId: string
   programNome: string
   dayNome: string
+  /** nome del gruppo all'avvio; assente nelle sessioni precedenti al 2026-12-20 o senza gruppo */
+  groupNome?: string
   /** inizio, epoch ms */
   data: number
   finitaIl?: number

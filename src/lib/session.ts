@@ -23,6 +23,7 @@ export function buildSession(
   templates: ExerciseTemplate[],
   exercises: Map<string, Exercise>,
   now: number,
+  groupNome?: string,
 ): Session {
   const esercizi: SessionExercise[] = [...templates]
     .sort((a, b) => a.ordine - b.ordine)
@@ -58,6 +59,7 @@ export function buildSession(
     dayId: day.id,
     programNome: program.nome,
     dayNome: day.nome,
+    groupNome,
     data: now,
     stato: 'in_corso',
     esercizi: structuredClone(esercizi),

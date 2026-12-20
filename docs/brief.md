@@ -45,9 +45,14 @@ Struttura e flussi delle schermate sono da progettare da zero partendo dalle esi
 - Esercizi cardio: durata target in minuti e distanza opzionale in km, al posto di serie/ripetizioni/peso.
 - Riordino con drag & drop.
 - Import rapido (da confermare): incollare testo o CSV tipo "Panca piana manubri, 3x10, 24kg", con anteprima da rivedere prima del salvataggio.
+- Gruppi (dal 2026-12-20): un livello sopra i programmi, con nome libero (es. "Inverno 2026" con "Push Pull Leg" e "Full body"), salvato per riutilizzarlo.
+  - Creare, rinominare, duplicare (con copia dei programmi contenuti, giornate ed esercizi compresi) ed eliminare un gruppo. Eliminare un gruppo chiede conferma e non elimina i programmi: passano in "Senza gruppo".
+  - Un programma appartiene a un solo gruppo o a nessuno ("Senza gruppo"). Lo sposto dal campo "Gruppo" nella pagina del programma.
+  - "Riordina" nella schermata Programmi: ordine dei gruppi tra loro e dei programmi dentro ogni gruppo.
 
 ## Sezione 2: Allenamento
 - Home: scelta del programma e della giornata, pulsante "Inizia" (max 2 tap).
+  - Dal 2026-12-20: in alto un pulsante "Gruppo · Programma" apre un pannello con i gruppi e i loro programmi. La home riapre l'ultimo programma usato (e quindi il suo gruppo) e suggerisce la giornata: di solito scelgo solo giornata e "Inizia".
 - Sessione: elenco verticale di TUTTI gli esercizi, sempre visibile, senza carosello.
   - Ogni riga: nome, target (es. 3×10 · 24 kg), stato (da fare / fatto).
   - Tap sulla riga = si espande con dettagli, timer e accesso al tutorial.
@@ -91,12 +96,14 @@ Account/login, sincronizzazione cloud, grafici di progressione, piani nutriziona
 
 ## Modello dati (indicativo)
 - Exercise (libreria) { id, nome, gruppoMuscolare, tipo (forza|cardio), tutorial { passi[], erroriComuni[], immagini[] } }
-- Program { id, nome }
+- Group { id, nome, ordine } (dal 2026-12-20)
+- Program { id, nome, groupId (opzionale: assente = "Senza gruppo"), ordine (posizione nel gruppo) }
 - Day { id, programId, nome, ordine }
 - ExerciseTemplate { id, dayId, exerciseId, serie, ripetizioni, pesoKg, recuperoSec, durataMin, distanzaKm, note, ordine }
-- Session { id, programNome, dayNome, data, stato, esercizi[] (copia con valori effettivi) }
+- Session { id, groupNome (dal 2026-12-20, assente nelle sessioni precedenti), programNome, dayNome, data, stato, esercizi[] (copia con valori effettivi) }
 - SessionExercise { id, nome, tipo, serie[] (vuoto per il cardio), recuperoSec, durataEffettiva, distanzaKm, completato, programma (valori del programma all'avvio) }
 - SerieSessione { numero, ripetizioniTarget, ripetizioniEffettive, pesoKg, completata }
+- Dal 2026-12-20 (schema Dexie v3): tabella `groups`; i programmi esistenti restano senza gruppo e ricevono `ordine` in base alla data di creazione. Giornate, esercizi, sessione in corso e storico non cambiano. Backup JSON formato 3 (i formati 1 e 2 si importano ancora).
 - Dal 2026-12-09 (schema Dexie v2) `SessionExercise` non ha più `serie` come numero, `ripetizioni` e `pesoKgEffettivo`: le sessioni esistenti sono convertite copiando il vecchio peso su tutte le serie.
 
 ## Stack proposto (modificabile)
@@ -189,4 +196,14 @@ React + TypeScript + Vite, PWA con service worker (precache anche delle immagini
 - La sessione registra gli esercizi tolti (`Session.rimossi`) e lo storico li elenca; gli esercizi aggiunti in sessione sono segnati come tali.
 - Il timer ora è collegato all'esercizio tramite il suo `id` invece della posizione, perché la posizione cambia quando riordino.
 - La schermata "Termina" sostituisce la finestra di conferma nativa.
+
+### 2026-12-20 — Gruppi, nomi lunghi, note dell'esercizio
+
+**Gruppi di programmi**
+- "Senza gruppo" non è un gruppo salvato: è dove finiscono i programmi senza `groupId` (o con un gruppo che non esiste più, così nessun programma sparisce). Sta in fondo, non si rinomina né si elimina e compare solo se contiene programmi. Se non ci sono gruppi la schermata Programmi è quella di prima, senza intestazioni.
+- Un gruppo vuoto compare in Programmi (con "+" per creare un programma dentro) ma non nel pannello della home.
+- Duplicare un gruppo lo mette subito dopo l'originale, con nome "… (copia)"; i programmi copiati tengono il loro nome. Duplicare un programma lo mette in fondo al suo gruppo.
+- Spostare un programma in un altro gruppo lo mette in fondo a quel gruppo. Eliminare un gruppo mette i suoi programmi in fondo a "Senza gruppo", nel loro ordine.
+- Home: non c'è una "ultima scelta del gruppo" separata. Riapro l'ultimo programma avviato e il gruppo è il suo. Il pannello di scelta mostra gruppi e programmi insieme: cambiare programma costa 2 tap anche in un altro gruppo.
+- Storico: la sessione salva il nome del gruppo all'avvio (`groupNome`). Le sessioni passate restano come sono, senza gruppo.
 

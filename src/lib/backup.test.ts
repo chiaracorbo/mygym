@@ -4,7 +4,8 @@ import { backupFileName, base64ToBytes, buildBackup, bytesToBase64, parseBackup 
 
 const sample = (): BackupData => ({
   exercises: [{ id: 'e1', nome: 'Panca', gruppoMuscolare: 'Petto', tipo: 'forza', tutorial: { preparazione: ['a'], passi: ['b'], erroriComuni: [], immagini: ['img1'] } }],
-  programs: [{ id: 'p1', nome: 'Prova', creatoIl: 1 }],
+  groups: [{ id: 'g1', nome: 'Inverno', ordine: 0 }],
+  programs: [{ id: 'p1', nome: 'Prova', creatoIl: 1, groupId: 'g1', ordine: 0 }],
   days: [{ id: 'd1', programId: 'p1', nome: 'A', ordine: 0 }],
   templates: [{ id: 't1', dayId: 'd1', exerciseId: 'e1', serie: 2, ripetizioni: 10, pesoKg: 20, ordine: 0 }],
   sessions: [
@@ -38,7 +39,7 @@ describe('backup JSON', () => {
   it('non esporta lo stato del timer', () => {
     const file = buildBackup(sample(), new Date())
     expect(file.dati.kv.map((k) => k.key)).toEqual(['settings'])
-    expect(file).toMatchObject({ app: 'mygym', formato: 2 })
+    expect(file).toMatchObject({ app: 'mygym', formato: 3 })
   })
 
   it('converte le sessioni di un backup di formato 1 (peso unico)', () => {
@@ -73,7 +74,8 @@ describe('backup JSON', () => {
 
   it('accetta sezioni mancanti come vuote', () => {
     const d = parseBackup('{"app":"mygym","formato":2,"dati":{"programs":[{"id":"p","nome":"x","creatoIl":0}]}}')
-    expect(d.programs).toHaveLength(1)
+    expect(d.programs).toEqual([{ id: 'p', nome: 'x', creatoIl: 0, ordine: 0 }])
+    expect(d.groups).toEqual([])
     expect(d.sessions).toEqual([])
   })
 

@@ -4,7 +4,7 @@ import {
   buildSession, finishSession, maxWeight, progress, setCompleted, setSetCompleted, setSetReps, setSetWeight, suggestDay,
 } from './session'
 
-const program: Program = { id: 'p1', nome: 'Programma prova', creatoIl: 0 }
+const program: Program = { id: 'p1', nome: 'Programma prova', creatoIl: 0, ordine: 0 }
 const day: Day = { id: 'd1', programId: 'p1', nome: 'Giornata A', ordine: 0 }
 const tut = { preparazione: [], passi: [], erroriComuni: [], immagini: [] }
 const exercises = new Map<string, Exercise>([

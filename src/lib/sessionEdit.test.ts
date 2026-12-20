@@ -9,7 +9,7 @@ import { patchExercise } from './session'
 const tut = { preparazione: [], passi: [], erroriComuni: [], immagini: [] }
 const ex = (id: string, tipo: 'forza' | 'cardio' = 'forza'): Exercise => ({ id, nome: id, gruppoMuscolare: 'X', tipo, tutorial: tut })
 const exercises = new Map(['panca', 'lat', 'squat', 'tapis'].map((id) => [id, ex(id, id === 'tapis' ? 'cardio' : 'forza')]))
-const program: Program = { id: 'p', nome: 'P', creatoIl: 0 }
+const program: Program = { id: 'p', nome: 'P', creatoIl: 0, ordine: 0 }
 const day: Day = { id: 'd', programId: 'p', nome: 'A', ordine: 0 }
 const templates = (): ExerciseTemplate[] => [
   { id: 'tA', dayId: 'd', exerciseId: 'panca', serie: 3, ripetizioni: 10, pesoKg: 20, ordine: 0 },

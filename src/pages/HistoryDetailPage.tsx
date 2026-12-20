@@ -23,7 +23,7 @@ export default function HistoryDetailPage() {
         <div className="min-w-0 flex-1">
           <p className="text-sm text-muted first-letter:uppercase">{fmtDate(s.data)}</p>
           <h2 className="truncate text-2xl font-semibold">{s.dayNome}</h2>
-          <p className="truncate text-muted">{s.programNome}</p>
+          <p className="leading-snug text-muted">{s.groupNome ? `${s.groupNome} · ` : ''}{s.programNome}</p>
           <p className="tabular mt-1 text-sm text-muted">
             {fmtTime(s.data)}
             {s.finitaIl && ` – ${fmtTime(s.finitaIl)}`}

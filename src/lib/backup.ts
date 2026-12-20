@@ -1,10 +1,15 @@
 // Esportazione/importazione JSON di tutti i dati. Logica pura (nessun accesso a IndexedDB).
 import { migrateSession } from './migrations'
-import type { Day, Exercise, ExerciseTemplate, KeyValue, Program, Session } from '../db/types'
+import { migratePrograms } from './groups'
+import type { Day, Exercise, ExerciseTemplate, Group, KeyValue, Program, Session } from '../db/types'
 
 export const BACKUP_APP = 'mygym'
-/** 2: sessioni con peso per serie (dal 2026-12-09). I backup di formato 1 vengono convertiti. */
-export const BACKUP_FORMATO = 2
+/**
+ * 2: sessioni con peso per serie (dal 2026-12-09).
+ * 3: gruppi di programmi e ordine dei programmi (dal 2026-12-20).
+ * I backup dei formati precedenti vengono convertiti all'importazione.
+ */
+export const BACKUP_FORMATO = 3
 
 export interface ImageRecord {
   id: string
@@ -17,6 +22,7 @@ export interface ImageRecord {
 
 export interface BackupData {
   exercises: Exercise[]
+  groups: Group[]
   programs: Program[]
   days: Day[]
   templates: ExerciseTemplate[]
@@ -49,7 +55,7 @@ export function backupFileName(now: Date): string {
   return `mygym-backup-${d}.json`
 }
 
-const TABELLE = ['exercises', 'programs', 'days', 'templates', 'sessions', 'kv', 'images'] as const
+const TABELLE = ['exercises', 'groups', 'programs', 'days', 'templates', 'sessions', 'kv', 'images'] as const
 
 /** Legge e valida un file di backup. Lancia un Error con un messaggio in italiano. */
 export function parseBackup(text: string): BackupData {
@@ -76,7 +82,9 @@ export function parseBackup(text: string): BackupData {
   }
   return {
     exercises: d.exercises ?? [],
-    programs: d.programs ?? [],
+    groups: d.groups ?? [],
+    // formato 1-2: niente gruppi; i programmi ricevono un ordine e restano "Senza gruppo"
+    programs: migratePrograms(d.programs ?? []),
     days: d.days ?? [],
     templates: d.templates ?? [],
     // formato 1: peso unico per esercizio → una voce per serie
