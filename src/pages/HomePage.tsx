@@ -79,7 +79,7 @@ export default function HomePage() {
         <Header />
         <section className="card">
           <h2 className="text-xl font-semibold">Nessun programma</h2>
-          <p className="mt-1 text-muted">Crea il primo programma o incollalo con l'import rapido.</p>
+          <p className="mt-1 text-muted">Crea il primo programma per iniziare.</p>
           <Link to="/programmi" className="btn-lime mt-4 h-14 w-full">Vai ai programmi</Link>
         </section>
       </>

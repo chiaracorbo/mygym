@@ -45,7 +45,7 @@ Struttura e flussi delle schermate sono da progettare da zero partendo dalle esi
 - Nell'editor della giornata le note sono un campo su più righe e si salvano direttamente sulla giornata.
 - Esercizi cardio: durata target in minuti e distanza opzionale in km, al posto di serie/ripetizioni/peso.
 - Riordino con drag & drop.
-- Import rapido (da confermare): incollare testo o CSV tipo "Panca piana manubri, 3x10, 24kg", con anteprima da rivedere prima del salvataggio.
+- ~~Import rapido~~: tolto il 2026-12-20 (vedi "Decisioni prese").
 - Gruppi (dal 2026-12-20): un livello sopra i programmi, con nome libero (es. "Inverno 2026" con "Push Pull Leg" e "Full body"), salvato per riutilizzarlo.
   - Creare, rinominare, duplicare (con copia dei programmi contenuti, giornate ed esercizi compresi) ed eliminare un gruppo. Eliminare un gruppo chiede conferma e non elimina i programmi: passano in "Senza gruppo".
   - Un programma appartiene a un solo gruppo o a nessuno ("Senza gruppo"). Lo sposto dal campo "Gruppo" nella pagina del programma.
@@ -224,3 +224,8 @@ React + TypeScript + Vite, PWA con service worker (precache anche delle immagini
 - Il confronto è con la nota attuale della giornata (non con quella all'avvio), come per gli altri valori del riepilogo; vale anche per il cardio. Spazi iniziali e finali non contano.
 - Per gli esercizi aggiunti in sessione la nota segue l'esercizio se lo aggiungo al programma dal riepilogo.
 - Campo su più righe che cresce col testo, testo a 17px (sotto i 16px iOS e Android ingrandiscono la pagina).
+
+**Import rapido tolto, icona del programma**
+- Su mia richiesta l'import rapido è stato tolto del tutto: pulsante, pagina `/importa`, parser e relativi test. Il codice resta nella cronologia di Git. Restano export e import del backup JSON in Impostazioni, che sono un'altra cosa.
+- Il pulsante "Programma" nella schermata Programmi ha un'icona propria (cartellina con foglio) al posto del "+", così si distingue da "+ Gruppo". "Riordina" va a tutta larghezza sotto i due pulsanti e compare solo quando c'è qualcosa da riordinare.
+

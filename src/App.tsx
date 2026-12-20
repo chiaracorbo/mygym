@@ -8,7 +8,6 @@ import ExerciseEditPage from './pages/ExerciseEditPage'
 import HistoryDetailPage from './pages/HistoryDetailPage'
 import HistoryPage from './pages/HistoryPage'
 import HomePage from './pages/HomePage'
-import ImportPage from './pages/ImportPage'
 import LibraryPage from './pages/LibraryPage'
 import ProgramEditPage from './pages/ProgramEditPage'
 import ProgramsPage from './pages/ProgramsPage'
@@ -38,7 +37,6 @@ function Shell() {
         <Route path="/programmi" element={<ProgramsPage />} />
         <Route path="/programmi/:programId" element={<ProgramEditPage />} />
         <Route path="/programmi/:programId/giornate/:dayId" element={<DayEditPage />} />
-        <Route path="/importa" element={<ImportPage />} />
         <Route path="/libreria" element={<LibraryPage />} />
         <Route path="/libreria/nuovo" element={<ExerciseEditPage />} />
         <Route path="/libreria/:exerciseId" element={<TutorialPage />} />

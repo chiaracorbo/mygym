@@ -32,28 +32,26 @@ export default function ProgramsPage() {
       <PageHeader title="Programmi" />
       <div className="mb-5 grid grid-cols-2 gap-3">
         <button type="button" className="btn-lime h-14" onClick={() => nuovo()}>
-          <Icon name="plus" /> Programma
+          <Icon name="program" /> Programma
         </button>
-        <Link to="/importa" className="btn-dark h-14">
-          <Icon name="upload" /> Import rapido
-        </Link>
         <button type="button" className="btn-dark h-14" onClick={async () => setEditing({ id: await createGroup('Nuovo gruppo'), nuovo: true })}>
           <Icon name="plus" /> Gruppo
         </button>
-        <button
-          type="button"
-          className={riordina ? 'btn-lime h-14' : 'btn-dark h-14'}
-          aria-pressed={riordina}
-          disabled={!riordina && programs.length + groups.length < 2}
-          onClick={() => setRiordina(!riordina)}
-        >
-          {riordina ? 'Fine' : <><Icon name="grip" /> Riordina</>}
-        </button>
+        {(riordina || programs.length + groups.length >= 2) && (
+          <button
+            type="button"
+            className={`col-span-2 h-14 ${riordina ? 'btn-lime' : 'btn-dark'}`}
+            aria-pressed={riordina}
+            onClick={() => setRiordina(!riordina)}
+          >
+            {riordina ? 'Fine' : <><Icon name="grip" /> Riordina</>}
+          </button>
+        )}
       </div>
 
       {programs.length === 0 && groups.length === 0 && (
         <div className="card text-muted">
-          <p>Nessun programma. Creane uno nuovo, incollane uno con l'import rapido oppure prova l'app con un programma di esempio inventato.</p>
+          <p>Nessun programma. Creane uno nuovo oppure prova l'app con un programma di esempio inventato.</p>
           <button type="button" className="btn-dark mt-4 w-full" onClick={async () => navigate(`/programmi/${await createSampleProgram()}`)}>
             Crea programma di esempio
           </button>
