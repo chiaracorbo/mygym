@@ -97,6 +97,10 @@ export type Modifica =
   | { key: string; tipo: 'aggiunto'; exId: string; nome: string }
   | { key: string; tipo: 'rimosso'; templateId: string; nome: string }
   | { key: 'ordine'; tipo: 'ordine' }
+  | { key: string; tipo: 'nota'; exId: string; templateId: string; nome: string; note?: string }
+
+/** Nota normalizzata: spazi tolti, vuota = nessuna nota. */
+export const cleanNote = (n: string | undefined) => n?.trim() || undefined
 
 const same = (a: number | undefined, b: number | undefined) => (a ?? 0) === (b ?? 0)
 const show = (v: number | undefined, unit = '') => (v === undefined ? '—' : `${fmtNum(v)}${unit}`)
@@ -114,6 +118,9 @@ export function diffWithProgram(s: Session, templates: ExerciseTemplate[]): Modi
     if (!t) {
       out.push({ key: `agg-${e.id}`, tipo: 'aggiunto', exId: e.id, nome: e.nome })
       continue
+    }
+    if (cleanNote(e.note) !== cleanNote(t.note)) {
+      out.push({ key: `nota-${e.id}`, tipo: 'nota', exId: e.id, templateId: t.id, nome: e.nome, note: cleanNote(e.note) })
     }
     if (e.tipo !== 'forza') continue
     const v = templateValues(e)
@@ -155,14 +162,16 @@ export interface ApplyPlan {
 export function planApply(s: Session, templates: ExerciseTemplate[], chosen: Modifica[], makeId: () => string): ApplyPlan {
   const keys = new Set(chosen.map((m) => m.key))
   const sel = chosen
-  const updates = sel.flatMap((m) => (m.tipo === 'valori' ? [{ id: m.templateId, patch: m.patch }] : []))
+  const updates = sel.flatMap((m) =>
+    m.tipo === 'valori' ? [{ id: m.templateId, patch: m.patch }] : m.tipo === 'nota' ? [{ id: m.templateId, patch: { note: m.note } }] : [],
+  )
   const deletes = sel.flatMap((m) => (m.tipo === 'rimosso' ? [m.templateId] : []))
   const addedFor = new Map<string, ExerciseTemplate>()
   for (const m of sel) {
     if (m.tipo !== 'aggiunto') continue
     const e = s.esercizi.find((x) => x.id === m.exId)
     if (!e) continue
-    addedFor.set(e.id, { id: makeId(), dayId: s.dayId, exerciseId: e.exerciseId, ...templateValues(e), note: e.note, ordine: 0 })
+    addedFor.set(e.id, { id: makeId(), dayId: s.dayId, exerciseId: e.exerciseId, ...templateValues(e), note: cleanNote(e.note), ordine: 0 })
   }
 
   const remaining = [...templates].sort((a, b) => a.ordine - b.ordine).filter((t) => !deletes.includes(t.id))

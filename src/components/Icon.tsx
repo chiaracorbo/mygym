@@ -27,6 +27,7 @@ const PATHS: Record<string, string> = {
   edit: 'M4 20h4L19 9l-4-4L4 16zM13.5 6.5l4 4',
   image: 'M4 5h16v14H4zM4 16l4.5-4.5 4 4 2.5-2.5L20 18M15.5 9.5h.01',
   bolt: 'M13 3 5 13.5h6L10.5 21 19 10h-6z',
+  note: 'M6 3.5h9l3.5 3.5v13.5H6zM15 3.5V7h3.5M9 11h6M9 14.5h6M9 18h3.5',
   dumbbell: 'M3 12h18M6 7.5v9M18 7.5v9M3.5 9.5v5M20.5 9.5v5',
 }
 

@@ -16,6 +16,8 @@ function describe(m: Modifica): string {
       return `Togli «${m.nome}» dal programma`
     case 'ordine':
       return 'Usa l\'ordine degli esercizi di oggi'
+    case 'nota':
+      return m.note ? `${m.nome}: salva la nota di oggi` : `${m.nome}: togli la nota`
   }
 }
 

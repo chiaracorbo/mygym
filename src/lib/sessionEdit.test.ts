@@ -138,4 +138,17 @@ describe('confronto con il programma e applicazione', () => {
     const d = diffWithProgram(s, templates()).filter((m) => m.tipo === 'ordine')
     expect(planApply(s, templates(), d, makeId).order).toEqual(['tC', 'tB', 'tA'])
   })
+
+  it('nota diversa dalla giornata: voce propria, applicata solo se scelta (anche per il cardio)', () => {
+    let s = patchExercise(fresh(), 0, { note: '  gomiti stretti ' })
+    s = patchExercise(s, 1, { note: 'uguale' })
+    const tpl = templates().map((t) => (t.id === 'tB' ? { ...t, note: 'uguale' } : t))
+    const d = diffWithProgram(s, tpl)
+    expect(d).toEqual([{ key: `nota-${s.esercizi[0].id}`, tipo: 'nota', exId: s.esercizi[0].id, templateId: 'tA', nome: 'panca', note: 'gomiti stretti' }])
+    expect(planApply(s, tpl, d, makeId).updates).toEqual([{ id: 'tA', patch: { note: 'gomiti stretti' } }])
+    expect(planApply(s, tpl, [], makeId).updates).toEqual([])
+    // cancellare la nota in sessione propone di toglierla dalla giornata
+    const tolta = patchExercise(s, 1, { note: '' })
+    expect(diffWithProgram(tolta, tpl).find((m) => m.tipo === 'nota' && m.templateId === 'tB')).toMatchObject({ note: undefined })
+  })
 })

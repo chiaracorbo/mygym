@@ -42,6 +42,7 @@ Struttura e flussi delle schermate sono da progettare da zero partendo dalle esi
 - Creare, modificare, duplicare ed eliminare un programma (es. "Push Pull Leg").
 - Ogni programma ha N giornate, ognuna con una lista ordinata di esercizi.
 - Ogni esercizio in un programma: nome (scelto dalla libreria esercizi), serie, ripetizioni, peso in kg, recupero in secondi (opzionale), note (opzionale).
+- Nell'editor della giornata le note sono un campo su più righe e si salvano direttamente sulla giornata.
 - Esercizi cardio: durata target in minuti e distanza opzionale in km, al posto di serie/ripetizioni/peso.
 - Riordino con drag & drop.
 - Import rapido (da confermare): incollare testo o CSV tipo "Panca piana manubri, 3x10, 24kg", con anteprima da rivedere prima del salvataggio.
@@ -57,6 +58,7 @@ Struttura e flussi delle schermate sono da progettare da zero partendo dalle esi
   - Ogni riga: nome, target (es. 3×10 · 24 kg), stato (da fare / fatto).
   - Nomi lunghi (dal 2026-12-20): nella riga chiusa il nome va su massimo 2 righe, sempre a 18px; nella riga espansa si legge intero. Nelle altre liste i nomi vanno a capo, senza tagli.
   - Tap sulla riga = si espande con dettagli, timer e accesso al tutorial.
+  - Note (dal 2026-12-20): nella riga espansa, in alto, il campo "Note" su più righe mostra e modifica la nota dell'esercizio. La nota si salva sulla sessione (e nello storico). Se è diversa da quella della giornata compare "Salva anche nella giornata"; la differenza compare anche nel riepilogo di "Termina". Nella riga chiusa un'icona segnala che c'è una nota. La "i" porta sempre al tutorial, con 1 tap.
   - Pulsante grande "Fatto" per completare l'esercizio; completamento reversibile, mai bloccato.
 - Avanzamento (es. 4/9 esercizi) e "Termina allenamento".
 - Modificare la giornata avviata (dal 2026-12-09):
@@ -213,3 +215,11 @@ React + TypeScript + Vite, PWA con service worker (precache anche delle immagini
 - Altrove (anteprima in home, Modifica elenco, storico e dettaglio, intestazioni delle pagine e della sessione) i nomi vanno a capo per intero: lì un taglio avrebbe nascosto il nome senza un posto dove leggerlo. Nelle capsule delle giornate in home il nome va su 2 righe; intero si legge subito sotto, nel riquadro lime.
 - Interlinea compatta (`leading-snug`/`leading-tight`); dimensioni del testo invariate, target touch sempre ≥ 48px.
 
+
+
+**Note dell'esercizio**
+- Le note stanno nella riga espansa, non dietro la "i": così la "i" resta il tutorial a 1 tap (criterio v1 n. 6) e la nota si legge mentre mi alleno, senza aprire altro.
+- In sessione la nota si salva sulla sessione quando esco dal campo. La giornata cambia solo per mia scelta: col pulsante "Salva anche nella giornata" (subito) oppure spuntando la voce nel riepilogo di "Termina". Se cancello la nota il pulsante diventa "Togli la nota anche dalla giornata".
+- Il confronto è con la nota attuale della giornata (non con quella all'avvio), come per gli altri valori del riepilogo; vale anche per il cardio. Spazi iniziali e finali non contano.
+- Per gli esercizi aggiunti in sessione la nota segue l'esercizio se lo aggiungo al programma dal riepilogo.
+- Campo su più righe che cresce col testo, testo a 17px (sotto i 16px iOS e Android ingrandiscono la pagina).

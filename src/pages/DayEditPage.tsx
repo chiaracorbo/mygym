@@ -7,6 +7,7 @@ import type { Exercise, ExerciseTemplate } from '../db/types'
 import { fmtTemplate } from '../lib/format'
 import { ExercisePicker } from '../components/ExercisePicker'
 import { Icon } from '../components/Icon'
+import { NoteField } from '../components/NoteField'
 import { NumberField } from '../components/NumberField'
 import { PageHeader } from '../components/PageHeader'
 import { SortableList } from '../components/SortableList'
@@ -86,7 +87,6 @@ export default function DayEditPage() {
 
 function TemplateEditor({ t, ex }: { t: ExerciseTemplate; ex: Exercise }) {
   const set = (patch: Partial<ExerciseTemplate>) => db.templates.update(t.id, patch)
-  const [note, setNote] = useState(t.note ?? '')
   return (
     <div className="space-y-4 px-2 pb-3 pt-2">
       {ex.tipo === 'forza' ? (
@@ -104,10 +104,7 @@ function TemplateEditor({ t, ex }: { t: ExerciseTemplate; ex: Exercise }) {
         </div>
       )}
       <NumberField label="Recupero (vuoto = predefinito)" suffix="s" step={15} value={t.recuperoSec} onChange={(v) => set({ recuperoSec: v })} />
-      <div>
-        <label className="label" htmlFor={`note-${t.id}`}>Note</label>
-        <input id={`note-${t.id}`} className="field" value={note} onChange={(e) => setNote(e.target.value)} onBlur={() => set({ note: note.trim() || undefined })} />
-      </div>
+      <NoteField id={`note-${t.id}`} value={t.note} onSave={(note) => set({ note })} />
       <div className="flex gap-3">
         <Link to={`/libreria/${ex.id}`} className="btn-dark flex-1">
           <Icon name="info" /> Tutorial

@@ -1,18 +1,19 @@
 import { useEffect, useState } from 'react'
 import { Link, useNavigate } from 'react-router-dom'
 import { useLiveQuery } from 'dexie-react-hooks'
-import { activeSession } from '../db/db'
+import { activeSession, db, templatesOf } from '../db/db'
 import { endSession, saveSession } from '../db/sessions'
 import type { Session, SessionExercise } from '../db/types'
 import { fmtSessionExercise } from '../lib/format'
 import { newId } from '../lib/id'
 import { patchExercise, progress, setCompleted, setSetCompleted, setSetReps, setSetWeight, setsDone } from '../lib/session'
-import { addExercises, addSet, canRemoveLastSet, removeExercise, removeLastSet, reorderExercises, type Modifica } from '../lib/sessionEdit'
+import { addExercises, addSet, canRemoveLastSet, cleanNote, removeExercise, removeLastSet, reorderExercises, type Modifica } from '../lib/sessionEdit'
 import * as T from '../lib/timer'
 import { useSettings } from '../lib/useSettings'
 import { EndSessionSheet } from '../components/EndSessionSheet'
 import { ExercisePicker } from '../components/ExercisePicker'
 import { Icon } from '../components/Icon'
+import { NoteField } from '../components/NoteField'
 import { NumberField } from '../components/NumberField'
 import { ProgressRing } from '../components/ProgressRing'
 import { SetRow } from '../components/SetRow'
@@ -29,6 +30,11 @@ export default function SessionPage() {
   const [ending, setEnding] = useState(false)
   const settings = useSettings()
   const timer = useTimer()
+  // Esercizi della giornata così come sono ora nel programma (per "Salva anche nella giornata").
+  const dayTemplates = useLiveQuery(async () => {
+    if (!stored || !(await db.days.get(stored.dayId))) return new Map<string, string | undefined>()
+    return new Map((await templatesOf(stored.dayId)).map((t) => [t.id, t.note]))
+  }, [stored?.dayId])
 
   // La copia locale segue il database; ogni modifica viene salvata subito.
   useEffect(() => {
@@ -115,6 +121,8 @@ export default function SessionPage() {
                 onToggleOpen={() => setOpen(open === e.id ? null : e.id)}
                 onDone={(d) => markDone(e.id, d)}
                 onPatch={(p) => commit(patchExercise(s, i, p))}
+                dayNote={e.templateId && dayTemplates?.has(e.templateId) ? { note: dayTemplates.get(e.templateId) } : undefined}
+                onSaveNoteToDay={(note) => db.templates.update(e.templateId!, { note: cleanNote(note) })}
                 onSetDone={(k, d) => commit(setSetCompleted(s, i, k, d, Date.now()))}
                 onSetWeight={(k, v) => commit(setSetWeight(s, i, k, v))}
                 onSetReps={(k, v) => commit(setSetReps(s, i, k, v))}
@@ -204,6 +212,8 @@ function ExerciseRow({
   onToggleOpen,
   onDone,
   onPatch,
+  dayNote,
+  onSaveNoteToDay,
   onSetDone,
   onSetWeight,
   onSetReps,
@@ -220,6 +230,9 @@ function ExerciseRow({
   onToggleOpen: () => void
   onDone: (done: boolean) => void
   onPatch: (p: Partial<SessionExercise>) => void
+  /** nota attuale della giornata; assente se l'esercizio non è nel programma */
+  dayNote?: { note?: string }
+  onSaveNoteToDay: (note: string | undefined) => void
   onSetDone: (setIndex: number, done: boolean) => void
   onSetWeight: (setIndex: number, kg: number | undefined) => void
   onSetReps: (setIndex: number, reps: number | undefined) => void
@@ -253,6 +266,8 @@ function ExerciseRow({
           {/* Chiusa: massimo 2 righe. Aperta: il nome intero, senza tagli. */}
           <span className={`block text-lg font-semibold leading-snug ${open ? '' : 'line-clamp-2'} ${e.completato ? 'text-muted line-through decoration-2' : ''}`}>{e.nome}</span>
           <span className="tabular block text-muted">
+            {e.note && <Icon name="note" size={18} className="mr-1 inline-block -translate-y-px align-middle" />}
+            {e.note && <span className="sr-only">Ha una nota. </span>}
             {fmtSessionExercise(e)} · {stato}
           </span>
         </button>
@@ -263,7 +278,7 @@ function ExerciseRow({
 
       {open && (
         <div id={panelId} className="space-y-4 px-4 pb-4 pt-1">
-          {e.note && <p className="text-muted">Nota: {e.note}</p>}
+          <ExerciseNote e={e} dayNote={dayNote} onSave={(note) => onPatch({ note })} onSaveToDay={onSaveNoteToDay} />
           {e.tipo === 'forza' ? (
             <>
               <div className="space-y-2">
@@ -333,3 +348,53 @@ function ExerciseRow({
     </li>
   )
 }
+
+/**
+ * Nota dell'esercizio in sessione: si salva sulla sessione (e quindi nello
+ * storico). La giornata cambia solo con "Salva anche nella giornata" o con la
+ * voce nel riepilogo di "Termina".
+ */
+function ExerciseNote({
+  e,
+  dayNote,
+  onSave,
+  onSaveToDay,
+}: {
+  e: SessionExercise
+  dayNote?: { note?: string }
+  onSave: (note: string | undefined) => void
+  onSaveToDay: (note: string | undefined) => void
+}) {
+  const [draft, setDraft] = useState(e.note ?? '')
+  const [saved, setSaved] = useState(false)
+  useEffect(() => setDraft(e.note ?? ''), [e.note])
+  const diversa = dayNote !== undefined && cleanNote(draft) !== cleanNote(dayNote.note)
+  return (
+    <div className="space-y-2">
+      <NoteField
+        id={`nota-${e.id}`}
+        value={e.note}
+        onDraft={(t) => {
+          setDraft(t)
+          setSaved(false)
+        }}
+        onSave={onSave}
+      />
+      {diversa && (
+        <button
+          type="button"
+          className="btn-dark w-full"
+          onClick={() => {
+            onSave(cleanNote(draft))
+            onSaveToDay(cleanNote(draft))
+            setSaved(true)
+          }}
+        >
+          {cleanNote(draft) ? 'Salva anche nella giornata' : 'Togli la nota anche dalla giornata'}
+        </button>
+      )}
+      {saved && !diversa && <p className="text-sm text-lime" role="status">Salvata anche nella giornata.</p>}
+    </div>
+  )
+}
+
