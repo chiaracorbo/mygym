@@ -1,7 +1,7 @@
 import { useEffect, useRef, useState } from 'react'
 
 /**
- * Campo note su più righe che cresce col testo. Testo a 17px (sotto i 16px
+ * Campo note su più righe che cresce col testo. Testo a 16px (sotto i 16px
  * iOS e Android ingrandiscono la pagina quando il campo prende il fuoco).
  * Salva quando esco dal campo.
  */
@@ -37,7 +37,7 @@ export function NoteField({
         ref={ref}
         id={id}
         rows={2}
-        className="field block resize-none py-3 text-[17px] leading-snug"
+        className="field block resize-none py-3 text-base leading-snug"
         placeholder={placeholder}
         value={text}
         onChange={(e) => {

@@ -53,8 +53,11 @@ Struttura e flussi delle schermate sono da progettare da zero partendo dalle esi
 
 ## Sezione 2: Allenamento
 - Home: scelta del programma e della giornata, pulsante "Inizia" (max 2 tap).
-  - Dal 2026-12-20: in alto le capsule dei gruppi ("Senza gruppo" in fondo, solo se ha programmi; nessuna capsula se c'è un solo gruppo). Sotto, le giornate di tutti i programmi del gruppo scelto, in elenco, col nome del programma come titolo. Tocco la giornata, poi "Inizia" nel riquadro lime.
-  - La home riapre il gruppo dell'ultimo programma usato e suggerisce la giornata successiva all'ultima fatta in quel programma: di solito basta "Inizia" (1 tap), oppure giornata e "Inizia" (2 tap).
+  - Dal 2026-12-21 la home ha 3 livelli di pagina, ciascuno con il tasto indietro:
+    1. Home: elenco dei gruppi (nome, numero e nomi dei programmi); "Senza gruppo" è una voce in fondo, se ha programmi.
+    2. Gruppo: elenco dei suoi programmi con il numero di giornate.
+    3. Programma: giornate a schede (A, B, C…) con quella da fare già scelta, il riquadro lime con "Inizia" e gli esercizi della giornata.
+  - Criterio v1 n. 2 aggiornato su mia scelta: dalla home avvio una sessione in 3 tap (gruppo, programma, "Inizia"), 4 se cambio giornata. Nessuna scorciatoia in home.
 - Sessione: elenco verticale di TUTTI gli esercizi, sempre visibile, senza carosello.
   - Ogni riga: nome, target (es. 3×10 · 24 kg), stato (da fare / fatto).
   - Nomi lunghi (dal 2026-12-20): nella riga chiusa il nome va su massimo 2 righe, sempre a 18px; nella riga espansa si legge intero. Nelle altre liste i nomi vanno a capo, senza tagli.
@@ -115,7 +118,7 @@ React + TypeScript + Vite, PWA con service worker (precache anche delle immagini
 
 ## Criteri di accettazione della v1
 1. Creo un programma da 3 giornate con almeno 8 esercizi ciascuna in meno di 5 minuti.
-2. Dalla home avvio una sessione in massimo 2 tap.
+2. Dalla home avvio una sessione in massimo 2 tap. (Dal 2026-12-21: 3 tap, gruppo → programma → "Inizia", per mia scelta.)
 3. Segno un esercizio come fatto con 1 tap e posso annullarlo.
 4. Chiudo l'app a metà allenamento e la riapro: la sessione è ancora lì.
 5. Il timer di recupero resta corretto anche dopo che sono uscita dall'app e rientrata.
@@ -225,9 +228,19 @@ React + TypeScript + Vite, PWA con service worker (precache anche delle immagini
 - In sessione la nota si salva sulla sessione quando esco dal campo. La giornata cambia solo per mia scelta: col pulsante "Salva anche nella giornata" (subito) oppure spuntando la voce nel riepilogo di "Termina". Se cancello la nota il pulsante diventa "Togli la nota anche dalla giornata".
 - Il confronto è con la nota attuale della giornata (non con quella all'avvio), come per gli altri valori del riepilogo; vale anche per il cardio. Spazi iniziali e finali non contano.
 - Per gli esercizi aggiunti in sessione la nota segue l'esercizio se lo aggiungo al programma dal riepilogo.
-- Campo su più righe che cresce col testo, testo a 17px (sotto i 16px iOS e Android ingrandiscono la pagina).
+- Campo su più righe che cresce col testo, testo a 16px (sotto i 16px iOS e Android ingrandiscono la pagina).
 
 **Import rapido tolto, icona del programma**
 - Su mia richiesta l'import rapido è stato tolto del tutto: pulsante, pagina `/importa`, parser e relativi test. Il codice resta nella cronologia di Git. Restano export e import del backup JSON in Impostazioni, che sono un'altra cosa.
 - Il pulsante "Programma" nella schermata Programmi ha un'icona propria (cartellina con foglio) al posto del "+", così si distingue da "+ Gruppo". "Riordina" va a tutta larghezza sotto i due pulsanti e compare solo quando c'è qualcosa da riordinare.
+
+### 2026-12-21 — Home a 3 livelli, testo a 16px
+
+- La home con capsule dei gruppi ed elenco delle giornate non era comoda: sostituita da 3 pagine (gruppi → programmi del gruppo → programma), con tasto indietro in alto. Il tasto indietro porta sempre al livello superiore, anche se apro una pagina direttamente o dopo aver ricaricato.
+- Programma: giornate a schede con la successiva all'ultima fatta già scelta; sotto, riquadro lime con "Inizia" ed elenco degli esercizi (scelta "Giornate a schede").
+- Nessuna scorciatoia in home: avvio in 3 tap (scelta mia, criterio n. 2 aggiornato).
+- "Senza gruppo" è una voce dell'elenco dei gruppi, in fondo. I gruppi senza programmi non compaiono nella home.
+- Se c'è un allenamento in corso la home mostra solo "Riprendi", come prima. Se arrivo comunque alla pagina di un programma, al posto di "Inizia" c'è "Riprendi «giornata» in corso", così non parte per sbaglio un secondo allenamento.
+- In barra di navigazione "Allenamento" resta acceso anche nelle pagine di gruppo e programma.
+- Testo di base a 16px (prima 17px), campi compresi: 16px è il minimo per evitare lo zoom automatico di iOS e Android sui campi. I titoli e le altre dimensioni non cambiano.
 

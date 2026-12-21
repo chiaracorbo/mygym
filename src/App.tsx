@@ -8,6 +8,8 @@ import ExerciseEditPage from './pages/ExerciseEditPage'
 import HistoryDetailPage from './pages/HistoryDetailPage'
 import HistoryPage from './pages/HistoryPage'
 import HomePage from './pages/HomePage'
+import TrainGroupPage from './pages/TrainGroupPage'
+import TrainProgramPage from './pages/TrainProgramPage'
 import LibraryPage from './pages/LibraryPage'
 import ProgramEditPage from './pages/ProgramEditPage'
 import ProgramsPage from './pages/ProgramsPage'
@@ -33,6 +35,8 @@ function Shell() {
     <main className={`mx-auto min-h-dvh max-w-xl px-4 ${timer ? 'pb-80' : 'pb-32'}`}>
       <Routes>
         <Route path="/" element={<HomePage />} />
+        <Route path="/allenamento/gruppo/:groupKey" element={<TrainGroupPage />} />
+        <Route path="/allenamento/programma/:programId" element={<TrainProgramPage />} />
         <Route path="/sessione" element={<SessionPage />} />
         <Route path="/programmi" element={<ProgramsPage />} />
         <Route path="/programmi/:programId" element={<ProgramEditPage />} />

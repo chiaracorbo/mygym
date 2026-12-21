@@ -7,7 +7,7 @@
   html, body { background: #0b0b0c; color: #f4f5f0; }
   body {
     @apply font-sans antialiased;
-    font-size: 17px;
+    font-size: 16px;
     min-height: 100dvh;
     overscroll-behavior-y: contain;
   }
@@ -17,7 +17,8 @@
     outline-offset: 3px;
     border-radius: 12px;
   }
-  input, select, textarea { font-size: 17px; }
+  /* 16px: sotto questa soglia iOS e Android ingrandiscono la pagina quando un campo prende il fuoco */
+  input, select, textarea { font-size: 16px; }
   .tabular { font-variant-numeric: tabular-nums; }
 }
 

@@ -1,4 +1,4 @@
-import { NavLink } from 'react-router-dom'
+import { NavLink, useLocation } from 'react-router-dom'
 import { Icon, type IconName } from './Icon'
 
 const ITEMS: { to: string; icon: IconName; label: string; end?: boolean }[] = [
@@ -10,6 +10,9 @@ const ITEMS: { to: string; icon: IconName; label: string; end?: boolean }[] = [
 ]
 
 export function BottomNav() {
+  const { pathname } = useLocation()
+  // "Allenamento" resta acceso anche dentro gruppo e programma da allenare.
+  const inAllenamento = pathname.startsWith('/allenamento/')
   return (
     <nav
       aria-label="Navigazione principale"
@@ -26,7 +29,7 @@ export function BottomNav() {
               title={it.label}
               className={({ isActive }) =>
                 `flex h-14 w-14 items-center justify-center rounded-full transition-colors ${
-                  isActive ? 'bg-lime text-lime-ink' : 'bg-surface text-muted active:bg-raised'
+                  isActive || (it.to === '/' && inAllenamento) ? 'bg-lime text-lime-ink' : 'bg-surface text-muted active:bg-raised'
                 }`
               }
             >

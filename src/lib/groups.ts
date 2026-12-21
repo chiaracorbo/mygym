@@ -46,3 +46,7 @@ export function migratePrograms<T extends Omit<Program, 'ordine'> & { ordine?: n
 
 /** Nome di un gruppo per le copie: "Inverno 2026 (copia)". */
 export const copyName = (nome: string) => `${nome} (copia)`
+
+/** Chiave di un gruppo nell'indirizzo della pagina: il suo id, o "senza" per "Senza gruppo". */
+export const SENZA_KEY = 'senza'
+export const groupKeyOf = (groupId: string | null | undefined) => groupId || SENZA_KEY
